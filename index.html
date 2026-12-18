@@ -21,18 +21,21 @@
     <style>
       :root {
         --bg-deep: #14171a;
-        --surface-panel: rgba(20, 24, 29, 0.84);
-        --surface-solid: #181c21;
-        --border-hairline: rgba(255, 255, 255, 0.14);
-        --text-primary: #f8fafc;
-        --text-muted: #cbd5e1;
-        --accent-merapi: #e11d48;
-        --accent-merapi-hover: #be123c;
-        --accent-amber: #f59e0b;
-        --accent-emerald: #10b981;
-        --accent-sky: #38bdf8;
-        --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        --glass-bg: rgba(255, 255, 255, 0.78);
+        --glass-sheet: rgba(255, 255, 255, 0.88);
+        --glass-border: rgba(255, 255, 255, 0.58);
+        --hairline: rgba(60, 60, 67, 0.14);
+        --ink-primary: #1d1d1f;
+        --ink-secondary: #6e6e73;
+        --apple-blue: #007aff;
+        --apple-blue-hover: #0066d6;
+        --apple-green: #34c759;
+        --apple-orange: #ff9500;
+        --apple-red: #ff3b30;
+        --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.08);
+        --shadow-sheet: 0 24px 60px rgba(0, 0, 0, 0.18);
+        --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+          'Helvetica Neue', system-ui, sans-serif;
       }
 
       * {
@@ -48,8 +51,9 @@
         height: 100%;
         overflow: hidden;
         background: var(--bg-deep);
-        color: var(--text-primary);
+        color: var(--ink-primary);
         font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
         user-select: none;
         -webkit-user-select: none;
         touch-action: none;
@@ -68,7 +72,7 @@
         height: 100%;
       }
 
-      /* Top HUD */
+      /* Apple-Style Unified Frosted Top HUD */
       .hud-bar {
         position: absolute;
         top: 0;
@@ -79,10 +83,10 @@
         align-items: flex-start;
         justify-content: space-between;
         gap: 12px;
-        padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px
-          max(16px, env(safe-area-inset-left));
+        padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 8px
+          max(18px, env(safe-area-inset-left));
         pointer-events: none;
-        transition: opacity 0.2s ease;
+        transition: opacity 0.25s ease;
       }
 
       .hud-bar.hidden {
@@ -90,163 +94,186 @@
         pointer-events: none;
       }
 
-      .hud-metrics {
+      .hud-left {
         display: flex;
-        flex-wrap: wrap;
-        align-items: stretch;
-        gap: 10px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
         pointer-events: auto;
       }
 
-      .metric-box {
-        background: var(--surface-panel);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        border: 1px solid var(--border-hairline);
-        border-radius: 10px;
-        padding: 8px 12px;
-        min-width: 132px;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-
-      .metric-head {
+      .hud-dock {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--text-muted);
-        letter-spacing: 0.02em;
+        background: var(--glass-bg);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border: 0.5px solid var(--glass-border);
+        border-radius: 14px;
+        box-shadow: var(--shadow-soft);
+        padding: 8px 6px;
       }
 
-      .metric-value {
-        font-family: var(--font-mono);
-        font-variant-numeric: tabular-nums;
+      .hud-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 0 14px;
+        min-width: 104px;
+      }
+
+      .hud-item + .hud-item {
+        border-left: 0.5px solid var(--hairline);
+      }
+
+      .hud-item.compact {
+        min-width: 72px;
+      }
+
+      .hud-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .hud-label {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+      }
+
+      .hud-val {
         font-size: 13px;
-        font-weight: 700;
-        color: var(--text-primary);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-primary);
         white-space: nowrap;
       }
 
-      .bar-track {
+      .hud-val.warn {
+        color: #c2410c;
+      }
+
+      .hud-val.danger {
+        color: var(--apple-red);
+      }
+
+      .slim-track {
         width: 100%;
-        height: 6px;
-        background: rgba(255, 255, 255, 0.14);
-        border-radius: 4px;
+        height: 3.5px;
+        background: rgba(60, 60, 67, 0.14);
+        border-radius: 99px;
         overflow: hidden;
       }
 
-      .bar-fill {
+      .slim-fill {
         height: 100%;
         width: 100%;
-        border-radius: 4px;
+        border-radius: 99px;
         transition: width 0.12s linear, background-color 0.2s ease;
       }
 
-      .metric-status {
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--text-muted);
-        white-space: nowrap;
-      }
-
-      .metric-status.warn {
-        color: #fbbf24;
-      }
-
-      .metric-status.danger {
-        color: #fca5a5;
-      }
-
-      .coin-box {
-        min-width: 96px;
-        justify-content: center;
-      }
-
-      .coin-row {
+      .coin-val-row {
         display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
       }
 
-      .coin-icon {
-        width: 18px;
-        height: 18px;
+      .coin-dot {
+        width: 12px;
+        height: 12px;
         border-radius: 50%;
-        background: radial-gradient(circle at 35% 35%, #fef08a, #eab308 70%, #a16207);
-        border: 1.5px solid #fde047;
+        background: linear-gradient(135deg, #fde047, #eab308);
+        border: 1px solid rgba(161, 98, 7, 0.4);
         flex-shrink: 0;
       }
 
-      .hud-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        pointer-events: auto;
-      }
-
-      .icon-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        height: 40px;
-        padding: 0 14px;
-        border-radius: 10px;
-        border: 1px solid var(--border-hairline);
-        background: var(--surface-panel);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        color: var(--text-primary);
-        font-family: var(--font-sans);
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        white-space: nowrap;
-        transition: transform 0.12s ease, background-color 0.15s ease;
-      }
-
-      .icon-btn:hover {
-        background: rgba(34, 40, 49, 0.94);
-      }
-
-      .icon-btn:active {
-        transform: scale(0.97);
-      }
-
-      .icon-btn:focus-visible,
-      .primary-btn:focus-visible,
-      .swatch-btn:focus-visible,
-      .touch-btn:focus-visible {
-        outline: 2px solid #f8fafc;
-        outline-offset: 2px;
-      }
-
-      /* Surface Zone Indicator (quiet text bar below HUD) */
-      .zone-indicator {
-        position: absolute;
-        top: 84px;
-        left: 16px;
-        z-index: 15;
+      .zone-caption {
         font-size: 12px;
-        font-weight: 600;
-        color: #1e293b;
-        background: rgba(255, 255, 255, 0.78);
-        backdrop-filter: blur(4px);
+        font-weight: 500;
+        color: var(--ink-primary);
+        background: rgba(255, 255, 255, 0.65);
+        backdrop-filter: blur(14px) saturate(160%);
+        -webkit-backdrop-filter: blur(14px) saturate(160%);
+        border: 0.5px solid rgba(255, 255, 255, 0.5);
+        border-radius: 8px;
         padding: 4px 10px;
-        border-radius: 6px;
-        border: 1px solid rgba(15, 23, 42, 0.1);
         pointer-events: none;
-        transition: opacity 0.2s ease;
+        transition: opacity 0.2s ease, background-color 0.25s ease, color 0.25s ease;
       }
 
-      .zone-indicator.hidden {
+      .zone-caption.boost {
+        background: rgba(14, 165, 233, 0.88);
+        border-color: rgba(255, 255, 255, 0.6);
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      .zone-caption.hidden {
         opacity: 0;
       }
 
-      /* Mobile / Touch Controls */
+      /* Circular Apple Mute Button */
+      .circle-btn {
+        pointer-events: auto;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 0.5px solid var(--glass-border);
+        background: var(--glass-bg);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        box-shadow: var(--shadow-soft);
+        color: var(--ink-primary);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease;
+      }
+
+      .circle-btn:hover {
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      .circle-btn:active {
+        transform: scale(0.92);
+      }
+
+      .circle-btn:focus-visible,
+      .primary-btn:focus-visible,
+      .seg-btn:focus-visible,
+      .touch-btn:focus-visible {
+        outline: 2px solid var(--apple-blue);
+        outline-offset: 2px;
+      }
+
+      /* Desktop Subtle Hint */
+      .desktop-hint {
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 15;
+        background: rgba(255, 255, 255, 0.72);
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        border: 0.5px solid var(--glass-border);
+        color: var(--ink-primary);
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+
+      .desktop-hint.hidden {
+        opacity: 0;
+      }
+
+      /* Mobile / Touch Pedals (Apple Frosted Minimal) */
       .touch-controls {
         position: absolute;
         left: 0;
@@ -258,7 +285,7 @@
         justify-content: space-between;
         gap: 12px;
         padding: 12px max(16px, env(safe-area-inset-right))
-          max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+          max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
         pointer-events: none;
       }
 
@@ -274,19 +301,19 @@
       }
 
       .touch-btn {
-        min-width: 96px;
-        min-height: 62px;
+        min-width: 88px;
+        min-height: 58px;
         padding: 10px 18px;
-        border-radius: 14px;
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        background: rgba(20, 24, 29, 0.76);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        color: #f8fafc;
+        border-radius: 16px;
+        border: 0.5px solid var(--glass-border);
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        box-shadow: var(--shadow-soft);
+        color: var(--ink-primary);
         font-family: var(--font-sans);
         font-size: 14px;
-        font-weight: 700;
-        letter-spacing: 0.01em;
+        font-weight: 600;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -294,66 +321,39 @@
         gap: 2px;
         cursor: pointer;
         touch-action: none;
-        transition: transform 0.08s ease, background-color 0.1s ease;
+        transition: transform 0.1s ease, background-color 0.12s ease;
       }
 
       .touch-btn.gas {
-        min-width: 112px;
-        background: rgba(16, 185, 129, 0.84);
-        border-color: rgba(167, 243, 208, 0.45);
-        color: #052e16;
+        background: rgba(52, 199, 89, 0.88);
+        border-color: rgba(255, 255, 255, 0.45);
+        color: #ffffff;
       }
 
       .touch-btn.brake {
-        min-width: 112px;
-        background: rgba(225, 29, 72, 0.82);
-        border-color: rgba(254, 205, 211, 0.4);
+        background: rgba(255, 59, 48, 0.86);
+        border-color: rgba(255, 255, 255, 0.45);
         color: #ffffff;
       }
 
       .touch-btn.lean {
-        min-width: 68px;
-        min-height: 54px;
+        min-width: 54px;
+        min-height: 52px;
         padding: 8px 12px;
-        font-size: 12px;
+        font-size: 15px;
       }
 
       .touch-btn.active {
-        transform: scale(0.95);
-        filter: brightness(1.12);
+        transform: scale(0.93);
       }
 
       .touch-sub {
         font-size: 10px;
-        font-weight: 600;
-        opacity: 0.85;
-      }
-
-      /* Desktop hint bar */
-      .desktop-hint {
-        position: absolute;
-        bottom: 14px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 15;
-        background: rgba(20, 24, 29, 0.72);
-        backdrop-filter: blur(6px);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        color: #e2e8f0;
-        padding: 6px 14px;
-        border-radius: 8px;
-        font-size: 12px;
         font-weight: 500;
-        white-space: nowrap;
-        pointer-events: none;
-        transition: opacity 0.25s ease;
+        opacity: 0.86;
       }
 
-      .desktop-hint.hidden {
-        opacity: 0;
-      }
-
-      /* Modal Overlays (Title Screen & End Screen) */
+      /* Apple Sheet Overlays */
       .overlay {
         position: absolute;
         inset: 0;
@@ -362,8 +362,8 @@
         align-items: center;
         justify-content: center;
         padding: 20px;
-        background: linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.56) 100%);
-        transition: opacity 0.22s ease;
+        background: rgba(15, 23, 42, 0.18);
+        transition: opacity 0.25s ease;
       }
 
       .overlay.hidden {
@@ -371,233 +371,449 @@
         pointer-events: none;
       }
 
-      .panel {
+      .sheet {
         width: 100%;
-        max-width: 470px;
-        background: rgba(22, 26, 32, 0.92);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 16px;
-        padding: 28px;
-        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42);
-        color: var(--text-primary);
+        max-width: 390px;
+        background: var(--glass-sheet);
+        backdrop-filter: blur(28px) saturate(190%);
+        -webkit-backdrop-filter: blur(28px) saturate(190%);
+        border: 0.5px solid rgba(255, 255, 255, 0.72);
+        border-radius: 24px;
+        padding: 28px 26px 26px;
+        box-shadow: var(--shadow-sheet);
+        color: var(--ink-primary);
+        text-align: center;
       }
 
-      .kicker {
-        font-size: 12px;
-        font-weight: 600;
-        color: #fbbf24;
+      .sheet-title {
         margin: 0 0 6px;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.18;
+        color: var(--ink-primary);
       }
 
-      .title-main {
-        margin: 0 0 8px;
-        font-size: clamp(1.75rem, 4vw, 2.25rem);
-        font-weight: 800;
-        line-height: 1.15;
-        letter-spacing: -0.02em;
+      .sheet-subtitle {
+        margin: 0 0 22px;
+        font-size: 14px;
+        line-height: 1.48;
+        color: var(--ink-secondary);
         text-wrap: balance;
       }
 
-      .subtitle {
-        margin: 0 0 20px;
-        font-size: 14px;
-        line-height: 1.55;
-        color: var(--text-muted);
-      }
-
-      .divider {
-        height: 1px;
-        background: rgba(255, 255, 255, 0.12);
-        margin: 16px 0;
-      }
-
-      .controls-list {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px 14px;
+      /* iOS Segmented Control */
+      .segmented-wrap {
         margin-bottom: 18px;
-        font-size: 13px;
-        color: #e2e8f0;
+        text-align: left;
       }
 
-      .ctrl-item strong {
+      .segmented-label {
         display: block;
         font-size: 12px;
-        color: #94a3b8;
-        font-weight: 600;
-        margin-bottom: 2px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+        margin: 0 0 7px 2px;
       }
 
-      .color-picker {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 20px;
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+        padding: 3px;
+        background: rgba(118, 118, 128, 0.12);
+        border-radius: 10px;
       }
 
-      .color-label {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--text-muted);
-      }
-
-      .swatch-group {
-        display: flex;
-        gap: 8px;
-      }
-
-      .swatch-btn {
+      .seg-btn {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 7px;
-        padding: 7px 12px;
+        height: 34px;
+        border: none;
         border-radius: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        background: rgba(255, 255, 255, 0.06);
-        color: var(--text-primary);
+        background: transparent;
+        color: var(--ink-secondary);
         font-family: var(--font-sans);
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 600;
         cursor: pointer;
-        white-space: nowrap;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
+        transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
       }
 
-      .swatch-btn.active {
-        background: rgba(255, 255, 255, 0.16);
-        border-color: #ffffff;
+      .seg-btn.active {
+        background: #ffffff;
+        color: var(--ink-primary);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
       }
 
-      .swatch-dot {
-        width: 12px;
-        height: 12px;
+      .seg-dot {
+        width: 10px;
+        height: 10px;
         border-radius: 50%;
+      }
+
+      .key-legend {
+        font-size: 12px;
+        color: var(--ink-secondary);
+        margin: 0 0 22px;
+        line-height: 1.5;
       }
 
       .primary-btn {
         width: 100%;
         height: 48px;
         border: none;
-        border-radius: 10px;
-        background: var(--accent-merapi);
+        border-radius: 14px;
+        background: var(--apple-blue);
         color: #ffffff;
         font-family: var(--font-sans);
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         cursor: pointer;
-        transition: background-color 0.15s ease, transform 0.1s ease;
+        transition: background-color 0.15s ease, transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
       }
 
       .primary-btn:hover {
-        background: var(--accent-merapi-hover);
+        background: var(--apple-blue-hover);
       }
 
       .primary-btn:active {
-        transform: scale(0.985);
+        transform: scale(0.98);
       }
 
-      .summary-grid {
+      /* End Screen Status Icon & iOS Grouped Inset List */
+      .status-glyph {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        margin: 0 auto 14px;
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-        margin: 18px 0 22px;
+        place-items: center;
       }
 
-      .summary-stat {
-        padding: 12px;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+      .status-glyph.win {
+        background: rgba(52, 199, 89, 0.14);
+        color: #16a34a;
       }
 
-      .summary-stat-label {
-        font-size: 12px;
-        color: var(--text-muted);
-        margin-bottom: 4px;
+      .status-glyph.lose {
+        background: rgba(255, 59, 48, 0.14);
+        color: var(--apple-red);
       }
 
-      .summary-stat-val {
-        font-family: var(--font-mono);
+      .inset-list {
+        background: rgba(118, 118, 128, 0.08);
+        border-radius: 14px;
+        margin: 0 0 22px;
+        padding: 2px 16px;
+        text-align: left;
+      }
+
+      .inset-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 0;
+        font-size: 14px;
+      }
+
+      .inset-row + .inset-row {
+        border-top: 0.5px solid var(--hairline);
+      }
+
+      .inset-row-label {
+        color: var(--ink-secondary);
+      }
+
+      .inset-row-val {
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
-        font-size: 18px;
-        font-weight: 700;
-        color: var(--text-primary);
+        color: var(--ink-primary);
       }
 
-      .end-badge {
-        display: inline-block;
+      /* Secondary Apple Tinted Button & Button Stack */
+      .btn-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .secondary-btn {
+        width: 100%;
+        height: 44px;
+        border: none;
+        border-radius: 14px;
+        background: rgba(0, 122, 255, 0.12);
+        color: var(--apple-blue);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .secondary-btn:hover {
+        background: rgba(0, 122, 255, 0.18);
+      }
+
+      .secondary-btn:active {
+        transform: scale(0.98);
+      }
+
+      .coin-meta {
         font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+        margin: -14px 0 18px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Upgrade Sheet Navigation & Rows */
+      .sheet-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: -6px 0 14px;
+      }
+
+      .nav-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border: none;
+        background: transparent;
+        padding: 6px 4px;
+        color: var(--apple-blue);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .nav-coin-text {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-primary);
+      }
+
+      .upgrade-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 0;
+      }
+
+      .upgrade-row + .upgrade-row {
+        border-top: 0.5px solid var(--hairline);
+      }
+
+      .upgrade-info {
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+      }
+
+      .upgrade-head {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+      }
+
+      .upgrade-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink-primary);
+      }
+
+      .upgrade-lvl {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .upgrade-desc {
+        font-size: 11.5px;
+        color: var(--ink-secondary);
+        margin: 2px 0 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .level-pips {
+        display: flex;
+        gap: 4px;
+      }
+
+      .level-pip {
+        height: 3.5px;
+        width: 22px;
+        border-radius: 99px;
+        background: rgba(60, 60, 67, 0.16);
+      }
+
+      .level-pip.filled {
+        background: var(--apple-blue);
+      }
+
+      .upgrade-buy-btn {
+        min-width: 78px;
+        height: 32px;
+        padding: 0 12px;
+        border: none;
+        border-radius: 9px;
+        background: var(--apple-blue);
+        color: #ffffff;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+      }
+
+      .upgrade-buy-btn:hover:not(:disabled) {
+        background: var(--apple-blue-hover);
+      }
+
+      .upgrade-buy-btn:active:not(:disabled) {
+        transform: scale(0.95);
+      }
+
+      .upgrade-buy-btn:disabled {
+        background: rgba(118, 118, 128, 0.14);
+        color: var(--ink-secondary);
+        cursor: default;
+      }
+
+      /* Landmark Info Sheet */
+      .landmark-sheet {
+        max-width: 400px;
+        text-align: left;
+      }
+
+      .landmark-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .landmark-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        flex-shrink: 0;
+      }
+
+      .landmark-title {
+        font-size: 19px;
         font-weight: 700;
-        margin-bottom: 6px;
+        letter-spacing: -0.02em;
+        color: var(--ink-primary);
+        margin: 0;
       }
 
-      .end-badge.win {
-        color: #34d399;
+      .landmark-sub {
+        font-size: 12.5px;
+        color: var(--ink-secondary);
+        margin: 2px 0 0;
+        font-variant-numeric: tabular-nums;
       }
 
-      .end-badge.lose {
-        color: #f87171;
+      .landmark-body {
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #2c2c2e;
+        margin: 0 0 14px;
       }
 
-      @media (max-width: 768px) {
+      .landmark-fact-row {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 10px 0;
+      }
+
+      .landmark-fact-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink-secondary);
+      }
+
+      .landmark-fact-val {
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.45;
+        color: var(--ink-primary);
+      }
+
+      @media (max-width: 720px) {
         .hud-bar {
-          padding: max(8px, env(safe-area-inset-top)) 10px 6px 10px;
-          gap: 8px;
+          padding: max(10px, env(safe-area-inset-top)) 12px 6px 12px;
         }
-        .hud-metrics {
-          gap: 6px;
+        .hud-dock {
+          padding: 6px 4px;
+          border-radius: 12px;
         }
-        .metric-box {
-          min-width: 92px;
-          padding: 6px 9px;
+        .hud-item {
+          min-width: 72px;
+          padding: 0 9px;
         }
-        .metric-head {
+        .hud-item.compact {
+          min-width: 54px;
+        }
+        .hud-label {
           font-size: 10px;
         }
-        .metric-value {
+        .hud-val {
           font-size: 12px;
         }
-        .coin-box {
-          min-width: 68px;
-        }
-        .icon-btn {
-          height: 36px;
-          padding: 0 10px;
-          font-size: 12px;
-        }
-        .zone-indicator {
-          top: 72px;
-          left: 10px;
+        .zone-caption {
           font-size: 11px;
+          padding: 3px 8px;
         }
         .desktop-hint {
           display: none;
         }
-        .panel {
-          padding: 22px 20px;
-        }
-        .controls-list {
-          grid-template-columns: 1fr;
-          gap: 8px;
+        .sheet {
+          padding: 24px 20px 20px;
+          border-radius: 22px;
         }
       }
 
-      @media (max-width: 480px) {
+      @media (max-width: 440px) {
+        .hud-item {
+          min-width: 64px;
+          padding: 0 7px;
+        }
         .touch-btn.gas,
         .touch-btn.brake {
-          min-width: 88px;
-          min-height: 58px;
+          min-width: 78px;
+          min-height: 54px;
           padding: 8px 12px;
           font-size: 13px;
         }
         .touch-btn.lean {
-          min-width: 56px;
-          min-height: 50px;
+          min-width: 48px;
+          min-height: 48px;
           padding: 6px 8px;
-          font-size: 11px;
         }
       }
     </style>
@@ -606,164 +822,290 @@
     <div class="app-shell">
       <canvas id="gameCanvas" aria-label="Kanvas Game Lava Tour Merapi"></canvas>
 
-      <!-- Top HUD -->
+      <!-- Minimal Unified Top HUD -->
       <header id="hudBar" class="hud-bar hidden">
-        <div class="hud-metrics">
-          <div class="metric-box">
-            <div class="metric-head">
-              <span>Jarak Tempuh</span>
-              <span id="distVal" class="metric-value">0 / 1.500 m</span>
+        <div class="hud-left">
+          <div class="hud-dock">
+            <div class="hud-item">
+              <div class="hud-top">
+                <span class="hud-label">Jarak</span>
+                <span id="distVal" class="hud-val">0 / 2.000 m</span>
+              </div>
+              <div class="slim-track">
+                <div id="distBar" class="slim-fill" style="width: 0%; background: #007aff"></div>
+              </div>
             </div>
-            <div class="bar-track">
-              <div id="distBar" class="bar-fill" style="width: 0%; background: #38bdf8"></div>
+
+            <div class="hud-item">
+              <div class="hud-top">
+                <span class="hud-label">Bensin</span>
+                <span id="fuelVal" class="hud-val">100%</span>
+              </div>
+              <div class="slim-track">
+                <div id="fuelBar" class="slim-fill" style="width: 100%; background: #34c759"></div>
+              </div>
+            </div>
+
+            <div class="hud-item">
+              <div class="hud-top">
+                <span class="hud-label">Kenyamanan</span>
+                <span id="comfortVal" class="hud-val">100%</span>
+              </div>
+              <div class="slim-track">
+                <div id="comfortBar" class="slim-fill" style="width: 100%; background: #34c759"></div>
+              </div>
+            </div>
+
+            <div class="hud-item compact">
+              <span class="hud-label">Koin</span>
+              <div class="coin-val-row">
+                <span class="coin-dot" aria-hidden="true"></span>
+                <span id="coinVal" class="hud-val">0</span>
+              </div>
             </div>
           </div>
 
-          <div class="metric-box">
-            <div class="metric-head">
-              <span>Bahan Bakar</span>
-              <span id="fuelVal" class="metric-value">100%</span>
-            </div>
-            <div class="bar-track">
-              <div id="fuelBar" class="bar-fill" style="width: 100%; background: #10b981"></div>
-            </div>
-            <div id="fuelState" class="metric-status">Cukup</div>
-          </div>
-
-          <div class="metric-box">
-            <div class="metric-head">
-              <span>Kenyamanan</span>
-              <span id="comfortVal" class="metric-value">100%</span>
-            </div>
-            <div class="bar-track">
-              <div id="comfortBar" class="bar-fill" style="width: 100%; background: #10b981"></div>
-            </div>
-            <div id="comfortState" class="metric-status">Stabil</div>
-          </div>
-
-          <div class="metric-box coin-box">
-            <div class="metric-head"><span>Koin</span></div>
-            <div class="coin-row">
-              <span class="coin-icon" aria-hidden="true"></span>
-              <span id="coinVal" class="metric-value">0</span>
-            </div>
-          </div>
+          <div id="zoneIndicator" class="zone-caption hidden">Jalur Basecamp Kaliadem</div>
         </div>
 
-        <div class="hud-actions">
-          <button id="muteBtn" class="icon-btn" type="button" aria-label="Bisu atau nyalakan suara">
-            <span id="muteLabel">Suara: Hidup</span>
-          </button>
-        </div>
+        <button id="muteBtn" class="circle-btn" type="button" aria-label="Suara">
+          <svg
+            id="iconSoundOn"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg
+            id="iconSoundOff"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="display: none"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
       </header>
 
-      <div id="zoneIndicator" class="zone-indicator hidden">Jalur Basecamp Kaliadem</div>
-
-      <!-- Desktop Subtle Control Hint -->
+      <!-- Desktop Control Hint (auto-fades during play) -->
       <div id="desktopHint" class="desktop-hint hidden">
-        A / D atau Panah Kiri-Kanan: Rem &amp; Gas · W / S atau Panah Atas-Bawah: Keseimbangan Bobot
+        A / D atau Panah Kiri-Kanan: Rem &amp; Gas · W / S atau Panah Atas-Bawah: Keseimbangan
       </div>
 
-      <!-- Touch Controls -->
+      <!-- Mobile Touch Pedals -->
       <div id="touchControls" class="touch-controls hidden">
         <div class="touch-group">
           <button id="btnBrake" class="touch-btn brake" type="button">
-            <span>REM</span>
+            <span>Rem</span>
             <span class="touch-sub">Mundur</span>
           </button>
           <button id="btnLeanBack" class="touch-btn lean" type="button" aria-label="Condong ke belakang">
-            <span>S</span>
-            <span class="touch-sub">Angkat</span>
+            <span>↓</span>
           </button>
         </div>
 
         <div class="touch-group">
           <button id="btnLeanFwd" class="touch-btn lean" type="button" aria-label="Condong ke depan">
-            <span>W</span>
-            <span class="touch-sub">Tunduk</span>
+            <span>↑</span>
           </button>
           <button id="btnGas" class="touch-btn gas" type="button">
-            <span>GAS</span>
+            <span>Gas</span>
             <span class="touch-sub">Maju</span>
           </button>
         </div>
       </div>
 
-      <!-- Start Screen Overlay -->
+      <!-- Start Sheet -->
       <section id="startOverlay" class="overlay">
-        <div class="panel">
-          <p class="kicker">Wisata Petualangan Yogyakarta · 1.500 Meter</p>
-          <h1 class="title-main">Lava Tour Merapi</h1>
-          <p class="subtitle">
-            Kemudikan jeep klasik melintasi pasir vulkanik, bebatuan andesit, dan aliran Kali Kuning menuju pos akhir. Roda selalu menapak tanah—kendalikan gas dan keseimbangan agar penumpang tetap nyaman!
+        <div class="sheet">
+          <h1 class="sheet-title">Lava Tour Merapi</h1>
+          <p class="sheet-subtitle">
+            Jelajahi jalur 2.000 m dari Kaliadem hingga atraksi Sungai Akhir dengan roda selalu menapak tanah.
           </p>
 
-          <div class="controls-list">
-            <div class="ctrl-item">
-              <strong>Gas &amp; Rem / Mundur</strong>
-              Panah Kanan-Kiri atau D / A
-            </div>
-            <div class="ctrl-item">
-              <strong>Keseimbangan Bobot</strong>
-              Panah Atas-Bawah atau W / S
-            </div>
-            <div class="ctrl-item">
-              <strong>Layar Sentuh (Ponsel)</strong>
-              Tombol Rem &amp; Gas di bawah layar
-            </div>
-            <div class="ctrl-item">
-              <strong>Misi Wisata</strong>
-              Capai 1.500 m, kumpulkan koin &amp; bensin
-            </div>
-          </div>
+          <p id="startCoinMeta" class="coin-meta">Tabungan: 0 koin</p>
 
-          <div class="color-picker">
-            <span class="color-label">Pilih Warna Jeep</span>
-            <div class="swatch-group">
-              <button id="swatchRed" class="swatch-btn active" type="button">
-                <span class="swatch-dot" style="background: #dc2626"></span>
-                <span>Merah Merapi</span>
+          <div class="segmented-wrap">
+            <span class="segmented-label">Warna Jeep</span>
+            <div class="segmented" role="group" aria-label="Pilih warna jeep">
+              <button id="swatchRed" class="seg-btn active" type="button">
+                <span class="seg-dot" style="background: #dc2626"></span>
+                <span>Merah</span>
               </button>
-              <button id="swatchYellow" class="swatch-btn" type="button">
-                <span class="swatch-dot" style="background: #eab308"></span>
-                <span>Kuning Pasir</span>
+              <button id="swatchYellow" class="seg-btn" type="button">
+                <span class="seg-dot" style="background: #eab308"></span>
+                <span>Kuning</span>
               </button>
             </div>
           </div>
 
-          <button id="startBtn" class="primary-btn" type="button">Mulai Tour</button>
+          <p class="key-legend">← → / A D untuk Rem &amp; Gas · ↑ ↓ / W S untuk Bobot</p>
+
+          <div class="btn-stack">
+            <button id="startBtn" class="primary-btn" type="button">Mulai Tour</button>
+            <button id="openUpgradeFromStart" class="secondary-btn" type="button">Upgrade Jeep</button>
+          </div>
         </div>
       </section>
 
-      <!-- End Screen Overlay -->
-      <section id="endOverlay" class="overlay hidden">
-        <div class="panel">
-          <span id="endBadge" class="end-badge win">Pos Akhir Tercapai</span>
-          <h2 id="endTitle" class="title-main">Lava Tour Selesai!</h2>
-          <p id="endDesc" class="subtitle">
-            Anda berhasil mengantar wisatawan dengan selamat melintasi lereng Gunung Merapi.
+      <!-- Upgrade Garage Sheet -->
+      <section id="upgradeOverlay" class="overlay hidden">
+        <div class="sheet">
+          <div class="sheet-nav">
+            <button id="upgradeBackBtn" class="nav-back-btn" type="button">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <span>Kembali</span>
+            </button>
+            <span class="nav-coin-text">
+              <span class="coin-dot" aria-hidden="true"></span>
+              <span id="garageCoinVal">0 koin</span>
+            </span>
+          </div>
+
+          <h2 class="sheet-title" style="font-size: 22px">Upgrade Jeep</h2>
+          <p class="sheet-subtitle" style="margin-bottom: 14px">
+            Tingkatkan ketangguhan jeep dan kenyamanan penumpang.
           </p>
 
-          <div class="summary-grid">
-            <div class="summary-stat">
-              <div class="summary-stat-label">Jarak Tempuh</div>
-              <div id="sumDist" class="summary-stat-val">1.500 m</div>
+          <div id="upgradeList" class="inset-list" style="margin-bottom: 18px"></div>
+
+          <button id="upgradeStartBtn" class="primary-btn" type="button">Mulai Tour</button>
+        </div>
+      </section>
+
+      <!-- End Sheet -->
+      <section id="endOverlay" class="overlay hidden">
+        <div class="sheet">
+          <div id="endGlyph" class="status-glyph win">
+            <svg
+              id="glyphWin"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <svg
+              id="glyphLose"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="display: none"
+            >
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+
+          <h2 id="endTitle" class="sheet-title">Pos Akhir Tercapai</h2>
+          <p id="endDesc" class="sheet-subtitle">
+            Wisatawan tiba dengan selamat di akhir jalur Merapi.
+          </p>
+
+          <div class="inset-list">
+            <div class="inset-row">
+              <span class="inset-row-label">Jarak Tempuh</span>
+              <span id="sumDist" class="inset-row-val">2.000 m</span>
             </div>
-            <div class="summary-stat">
-              <div class="summary-stat-label">Koin Suvenir</div>
-              <div id="sumCoins" class="summary-stat-val">0</div>
+            <div class="inset-row">
+              <span class="inset-row-label">Koin Suvenir</span>
+              <span id="sumCoins" class="inset-row-val">0</span>
             </div>
-            <div class="summary-stat">
-              <div class="summary-stat-label">Sisa Bahan Bakar</div>
-              <div id="sumFuel" class="summary-stat-val">0%</div>
+            <div class="inset-row" id="sumBonusRow" style="display: none">
+              <span class="inset-row-label">Tip Kenyamanan</span>
+              <span id="sumBonus" class="inset-row-val" style="color: #16a34a">+0 koin</span>
             </div>
-            <div class="summary-stat">
-              <div class="summary-stat-label">Kenyamanan</div>
-              <div id="sumComfort" class="summary-stat-val">0%</div>
+            <div class="inset-row">
+              <span class="inset-row-label">Sisa Bensin</span>
+              <span id="sumFuel" class="inset-row-val">0%</span>
+            </div>
+            <div class="inset-row">
+              <span class="inset-row-label">Kenyamanan</span>
+              <span id="sumComfort" class="inset-row-val">0%</span>
             </div>
           </div>
 
-          <button id="restartBtn" class="primary-btn" type="button">Main Lagi</button>
+          <div class="btn-stack">
+            <button id="restartBtn" class="primary-btn" type="button">Main Lagi</button>
+            <button id="openUpgradeFromEnd" class="secondary-btn" type="button">Upgrade Jeep</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Landmark Explanation Sheet (opened by tapping a building) -->
+      <section id="landmarkOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="landmarkTitle">
+        <div class="sheet landmark-sheet">
+          <div class="landmark-head">
+            <div id="landmarkIcon" class="landmark-icon" style="background: #7c2d12">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 21h18"></path>
+                <path d="M5 21V10l7-5 7 5v11"></path>
+                <path d="M9 21v-6h6v6"></path>
+              </svg>
+            </div>
+            <div>
+              <h2 id="landmarkTitle" class="landmark-title">Museum Mbah Maridjan</h2>
+              <p id="landmarkSubtitle" class="landmark-sub">475 m · Dusun Kinahrejo</p>
+            </div>
+          </div>
+
+          <p id="landmarkDesc" class="landmark-body"></p>
+
+          <div class="inset-list" style="margin-bottom: 18px">
+            <div class="landmark-fact-row">
+              <span id="landmarkFactLabel" class="landmark-fact-label">Fakta Singkat</span>
+              <span id="landmarkFact" class="landmark-fact-val"></span>
+            </div>
+          </div>
+
+          <button id="closeLandmarkBtn" class="primary-btn" type="button">Lanjut Tour</button>
         </div>
       </section>
     </div>
@@ -776,7 +1118,7 @@
         // CONSTANTS & GAME CONFIGURATION
         // =====================================================================
         const PIXELS_PER_METER = 22;
-        const FINISH_METERS = 1500;
+        const FINISH_METERS = 2000;
         const FINISH_X = FINISH_METERS * PIXELS_PER_METER;
         const WORLD_END_X = (FINISH_METERS + 90) * PIXELS_PER_METER;
         const TERRAIN_STEP = 12;
@@ -811,26 +1153,45 @@
         const distBar = document.getElementById('distBar');
         const fuelVal = document.getElementById('fuelVal');
         const fuelBar = document.getElementById('fuelBar');
-        const fuelState = document.getElementById('fuelState');
         const comfortVal = document.getElementById('comfortVal');
         const comfortBar = document.getElementById('comfortBar');
-        const comfortState = document.getElementById('comfortState');
         const coinVal = document.getElementById('coinVal');
         const muteBtn = document.getElementById('muteBtn');
-        const muteLabel = document.getElementById('muteLabel');
+        const iconSoundOn = document.getElementById('iconSoundOn');
+        const iconSoundOff = document.getElementById('iconSoundOff');
 
         const startOverlay = document.getElementById('startOverlay');
+        const upgradeOverlay = document.getElementById('upgradeOverlay');
         const endOverlay = document.getElementById('endOverlay');
+        const landmarkOverlay = document.getElementById('landmarkOverlay');
+        const landmarkIcon = document.getElementById('landmarkIcon');
+        const landmarkTitle = document.getElementById('landmarkTitle');
+        const landmarkSubtitle = document.getElementById('landmarkSubtitle');
+        const landmarkDesc = document.getElementById('landmarkDesc');
+        const landmarkFactLabel = document.getElementById('landmarkFactLabel');
+        const landmarkFact = document.getElementById('landmarkFact');
+        const closeLandmarkBtn = document.getElementById('closeLandmarkBtn');
         const startBtn = document.getElementById('startBtn');
         const restartBtn = document.getElementById('restartBtn');
+        const openUpgradeFromStart = document.getElementById('openUpgradeFromStart');
+        const openUpgradeFromEnd = document.getElementById('openUpgradeFromEnd');
+        const upgradeBackBtn = document.getElementById('upgradeBackBtn');
+        const upgradeStartBtn = document.getElementById('upgradeStartBtn');
+        const upgradeList = document.getElementById('upgradeList');
+        const garageCoinVal = document.getElementById('garageCoinVal');
+        const startCoinMeta = document.getElementById('startCoinMeta');
         const swatchRed = document.getElementById('swatchRed');
         const swatchYellow = document.getElementById('swatchYellow');
 
-        const endBadge = document.getElementById('endBadge');
+        const endGlyph = document.getElementById('endGlyph');
+        const glyphWin = document.getElementById('glyphWin');
+        const glyphLose = document.getElementById('glyphLose');
         const endTitle = document.getElementById('endTitle');
         const endDesc = document.getElementById('endDesc');
         const sumDist = document.getElementById('sumDist');
         const sumCoins = document.getElementById('sumCoins');
+        const sumBonusRow = document.getElementById('sumBonusRow');
+        const sumBonus = document.getElementById('sumBonus');
         const sumFuel = document.getElementById('sumFuel');
         const sumComfort = document.getElementById('sumComfort');
 
@@ -838,6 +1199,91 @@
         const btnGas = document.getElementById('btnGas');
         const btnLeanBack = document.getElementById('btnLeanBack');
         const btnLeanFwd = document.getElementById('btnLeanFwd');
+
+        // =====================================================================
+        // GARAGE UPGRADES & PERSISTENCE (LOCALSTORAGE)
+        // =====================================================================
+        const SAVE_KEY = 'merapi_lava_tour_v1';
+        const UPGRADE_COSTS = [10, 22, 38];
+        const MAX_UPGRADE_LEVEL = 4;
+
+        const UPGRADE_DEFS = [
+          {
+            key: 'engine',
+            name: 'Mesin & Torsi',
+            desc: 'Tenaga tanjakan & kecepatan +12%',
+          },
+          {
+            key: 'suspension',
+            name: 'Suspensi & Jok Empuk',
+            desc: 'Redam guncangan batu & jaga kenyamanan',
+          },
+          {
+            key: 'tires',
+            name: 'Ban Off-Road',
+            desc: 'Cengkeraman kuat di pasir & Kali Kuning',
+          },
+          {
+            key: 'tank',
+            name: 'Tangki Bensin',
+            desc: 'Konsumsi bahan bakar lebih hemat',
+          },
+        ];
+
+        let garage = {
+          bankCoins: 0,
+          upgrades: { engine: 1, suspension: 1, tires: 1, tank: 1 },
+        };
+        let upgradeReturnState = 'TITLE_MENU';
+
+        function loadGarage() {
+          try {
+            const raw = window.localStorage.getItem(SAVE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.bankCoins === 'number' && parsed.bankCoins >= 0) {
+              garage.bankCoins = Math.floor(parsed.bankCoins);
+            }
+            if (parsed.upgrades) {
+              ['engine', 'suspension', 'tires', 'tank'].forEach((k) => {
+                const v = Number(parsed.upgrades[k]);
+                if (v >= 1 && v <= MAX_UPGRADE_LEVEL) {
+                  garage.upgrades[k] = Math.floor(v);
+                }
+              });
+            }
+          } catch (_) {}
+        }
+
+        function saveGarage() {
+          try {
+            window.localStorage.setItem(SAVE_KEY, JSON.stringify(garage));
+          } catch (_) {}
+        }
+
+        loadGarage();
+
+        // Cross-browser rounded rectangle helper (supports single radius or 4-corner array)
+        function drawRoundedRect(c, x, y, w, h, radii) {
+          if (typeof c.roundRect === 'function') {
+            c.beginPath();
+            c.roundRect(x, y, w, h, radii);
+            return;
+          }
+          const r = Array.isArray(radii) ? radii : [radii, radii, radii, radii];
+          const [tl, tr, br, bl] = r;
+          c.beginPath();
+          c.moveTo(x + tl, y);
+          c.lineTo(x + w - tr, y);
+          c.quadraticCurveTo(x + w, y, x + w, y + tr);
+          c.lineTo(x + w, y + h - br);
+          c.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+          c.lineTo(x + bl, y + h);
+          c.quadraticCurveTo(x, y + h, x, y + h - bl);
+          c.lineTo(x, y + tl);
+          c.quadraticCurveTo(x, y, x + tl, y);
+          c.closePath();
+        }
 
         // =====================================================================
         // PROCEDURAL WEB AUDIO ENGINE
@@ -1029,6 +1475,95 @@
             osc.start(now);
             osc.stop(now + 0.4);
           }
+
+          playUpgrade() {
+            if (!this.initialized || !this.ctx || this.muted) return;
+            const notes = [587.33, 783.99, 1046.5];
+            const now = this.ctx.currentTime;
+            notes.forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              const t = now + idx * 0.055;
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.11, t);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+              osc.connect(gain);
+              gain.connect(this.masterGain);
+              osc.start(t);
+              osc.stop(t + 0.21);
+            });
+          }
+
+          playMoodWarn() {
+            if (!this.initialized || !this.ctx || this.muted) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(220, now + 0.14);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          }
+
+          playInfo() {
+            if (!this.initialized || !this.ctx || this.muted) return;
+            const now = this.ctx.currentTime;
+            [659.25, 880].forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              const t = now + idx * 0.06;
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.09, t);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+              osc.connect(gain);
+              gain.connect(this.masterGain);
+              osc.start(t);
+              osc.stop(t + 0.19);
+            });
+          }
+
+          playRiverBoost() {
+            if (!this.initialized || !this.ctx || this.muted) return;
+            const now = this.ctx.currentTime;
+            // Rising turbo whoosh + bright splash chord
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.exponentialRampToValueAtTime(420, now + 0.35);
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(900, now);
+            filter.frequency.exponentialRampToValueAtTime(2400, now + 0.35);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.5);
+
+            [587.33, 880, 1174.66].forEach((freq, idx) => {
+              const chime = this.ctx.createOscillator();
+              const cGain = this.ctx.createGain();
+              chime.type = 'triangle';
+              const t = now + idx * 0.05;
+              chime.frequency.setValueAtTime(freq, t);
+              cGain.gain.setValueAtTime(0.1, t);
+              cGain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+              chime.connect(cGain);
+              cGain.connect(this.masterGain);
+              chime.start(t);
+              chime.stop(t + 0.3);
+            });
+          }
         }
 
         const audio = new SoundEngine();
@@ -1053,13 +1588,15 @@
           { startM: 870, endM: 1090, type: 'pasir', label: 'Lembah Pasir Hitam' },
           { startM: 1090, endM: 1210, type: 'sungai', label: 'Muara Dangkal Kali Kuning' },
           { startM: 1210, endM: 1390, type: 'batu', label: 'Tanjakan Batu Bunker' },
-          { startM: 1390, endM: 1620, type: 'tanah', label: 'Menuju Pos Akhir 1.500 m' },
+          { startM: 1390, endM: 1442, type: 'tanah', label: 'Menuju Sungai Destinasi Akhir' },
+          { startM: 1442, endM: 2140, type: 'sungai', label: 'Destinasi Akhir: Sungai Kali Kuning' },
         ];
 
         const RIVER_BASINS = [
           { startM: 338, endM: 412, waterY: 108 },
           { startM: 778, endM: 852, waterY: 96 },
           { startM: 1108, endM: 1192, waterY: 118 },
+          { startM: 1446, endM: 2018, waterY: 16, isFinale: true },
         ];
 
         function getBiomeAtMeter(m) {
@@ -1077,20 +1614,67 @@
           return null;
         }
 
+        // Iconic Lava Tour Merapi Landmarks (defined before terrain cache for level plazas)
+        const LANDMARKS = [
+          {
+            kind: 'museum',
+            meters: 475,
+            x: 475 * PIXELS_PER_METER,
+            y: 0,
+            label: 'Museum Mbah Maridjan',
+            subtitle: '475 m · Dusun Kinahrejo, Cangkringan',
+            desc: 'Rumah peninggalan almarhum Mbah Maridjan yang menjadi saksi bisu erupsi Gunung Merapi tahun 2010. Di dalamnya tersimpan barang-barang sisa terjangan awan panas, seperti rangka sepeda motor, jam dinding yang meleleh, peralatan gamelan, serta foto dokumenter.',
+            factLabel: 'Fakta Sejarah',
+            fact: 'Menunjukkan dahsyatnya suhu awan panas (wedhus gembel) yang melanda lereng Kinahrejo pada Oktober–November 2010.',
+            iconBg: '#7c2d12',
+            hintPos: { x: 0, y: -146 },
+            hit: { minX: -116, maxX: 110, minY: -165, maxY: 30 },
+            revealed: false,
+          },
+          {
+            kind: 'petilasan',
+            meters: 950,
+            x: 950 * PIXELS_PER_METER,
+            y: 0,
+            label: 'Petilasan Mbah Maridjan',
+            subtitle: '950 m · Kawasan Kediaman Juru Kunci',
+            desc: 'Kawasan bekas kediaman sekaligus tempat pengabdian Mbah Maridjan sebagai Juru Kunci Gunung Merapi. Kini terdapat pendopo Jawa dan gapura batu andesit sebagai tempat ziarah, edukasi budaya, serta penghormatan atas kearifan lokal masyarakat lereng Merapi.',
+            factLabel: 'Makna Tempat',
+            fact: 'Simbol kesetiaan dalam menjaga tradisi serta keharmonisan hidup warga bersama alam Gunung Merapi.',
+            iconBg: '#78350f',
+            hintPos: { x: 8, y: -156 },
+            hit: { minX: -108, maxX: 106, minY: -176, maxY: 32 },
+            revealed: false,
+          },
+          {
+            kind: 'bunker',
+            meters: 1415,
+            x: 1415 * PIXELS_PER_METER,
+            y: 0,
+            label: 'Bunker Kaliadem',
+            subtitle: '1.415 m · Kawasan Wisata Kaliadem',
+            desc: 'Bungker beton bertulang dengan pintu baja tebal yang dibangun sebagai ruang perlindungan darurat dari awan panas. Pada letusan Merapi tahun 2006 dan 2010, bungker ini sempat tertimbun material vulkanik panas sebelum akhirnya digali kembali menjadi situs edukasi mitigasi bencana.',
+            factLabel: 'Edukasi Bencana',
+            fact: 'Mengingatkan wisatawan agar selalu mematuhi radius aman dan jalur evakuasi ketika status aktivitas Merapi meningkat.',
+            iconBg: '#1e3a8a',
+            hintPos: { x: 0, y: -132 },
+            hit: { minX: -128, maxX: 128, minY: -154, maxY: 28 },
+            revealed: false,
+          },
+        ];
+
         // Precompute terrain height samples for fast, smooth lookup & normals
         const TERRAIN_SAMPLES = [];
         const MIN_WORLD_X = -40 * PIXELS_PER_METER;
         const MAX_WORLD_X = WORLD_END_X;
         const SAMPLE_COUNT = Math.ceil((MAX_WORLD_X - MIN_WORLD_X) / TERRAIN_STEP) + 4;
 
-        function rawTerrainElevation(x) {
-          const m = x / PIXELS_PER_METER;
-
+        function baseTerrainElevation(m) {
           // Flat basecamp start (-40m to 45m)
           if (m <= 45) return 0;
 
-          // Smooth flat finish zone (1475m onward)
-          const finishBlend = m > 1465 ? Math.max(0, 1 - (m - 1465) / 35) : 1;
+          // Smooth flat finish zone (1965m onward)
+          const finishBlend = m > 1965 ? Math.max(0, 1 - (m - 1965) / 35) : 1;
 
           // Gentle start ramp (45m to 90m)
           const startBlend = m < 95 ? Math.min(1, (m - 45) / 50) : 1;
@@ -1105,11 +1689,11 @@
           // Add specific steep tanjakan/turunan ridges
           if (m > 630 && m < 765) {
             const t = (m - 630) / 135;
-            y -= Math.sin(t * Math.PI) * 95; // climb up then down
+            y -= Math.sin(t * Math.PI) * 95;
           }
           if (m > 1220 && m < 1390) {
             const t = (m - 1220) / 170;
-            y -= Math.sin(t * Math.PI) * 105; // final bunker ridge
+            y -= Math.sin(t * Math.PI) * 105;
           }
 
           y *= env;
@@ -1117,13 +1701,31 @@
           // River basin depressions so water pools naturally
           for (let i = 0; i < RIVER_BASINS.length; i++) {
             const r = RIVER_BASINS[i];
-            const center = (r.startM + r.endM) * 0.5;
-            const halfW = (r.endM - r.startM) * 0.5;
-            if (m >= r.startM - 18 && m <= r.endM + 18) {
-              const dist = Math.abs(m - center) / (halfW + 18);
-              const dip = Math.cos(Math.min(1, dist) * Math.PI * 0.5);
-              const dipSq = dip * dip;
-              y = y * (1 - dipSq * 0.82) + (r.waterY + 34) * dipSq;
+            if (r.isFinale) {
+              const entryStart = r.startM - 18;
+              const entryEnd = r.startM + 10;
+              const exitStart = r.endM - 10;
+              const exitEnd = r.endM + 18;
+              if (m >= entryStart && m <= exitEnd) {
+                let dip = 1;
+                if (m < entryEnd) {
+                  dip = Math.sin(((m - entryStart) / (entryEnd - entryStart)) * Math.PI * 0.5);
+                } else if (m > exitStart) {
+                  dip = Math.cos(((m - exitStart) / (exitEnd - exitStart)) * Math.PI * 0.5);
+                }
+                const dipSq = dip * dip;
+                const bedDepth = r.waterY + 34 + Math.sin(m * 0.11) * 4.5;
+                y = y * (1 - dipSq * 0.88) + bedDepth * dipSq;
+              }
+            } else {
+              const center = (r.startM + r.endM) * 0.5;
+              const halfW = (r.endM - r.startM) * 0.5;
+              if (m >= r.startM - 18 && m <= r.endM + 18) {
+                const dist = Math.abs(m - center) / (halfW + 18);
+                const dip = Math.cos(Math.min(1, dist) * Math.PI * 0.5);
+                const dipSq = dip * dip;
+                y = y * (1 - dipSq * 0.82) + (r.waterY + 34) * dipSq;
+              }
             }
           }
 
@@ -1139,6 +1741,25 @@
             const sandFade =
               Math.min(1, (m - biome.startM) / 18) * Math.min(1, (biome.endM - m) / 18);
             y += Math.sin(m * 0.24) * 5.0 * sandFade * env;
+          }
+
+          return y;
+        }
+
+        function rawTerrainElevation(x) {
+          const m = x / PIXELS_PER_METER;
+          let y = baseTerrainElevation(m);
+
+          // Level terrace pad around each landmark building so structures sit flush
+          for (let i = 0; i < LANDMARKS.length; i++) {
+            const lm = LANDMARKS[i];
+            const distM = Math.abs(m - lm.meters);
+            if (distM < 13) {
+              const centerY = baseTerrainElevation(lm.meters);
+              const t = distM <= 5.5 ? 1 : Math.cos(((distM - 5.5) / 7.5) * Math.PI * 0.5);
+              const blend = t * t;
+              y = y * (1 - blend) + centerY * blend;
+            }
           }
 
           return y;
@@ -1168,31 +1789,6 @@
           const dy = getTerrainY(worldX + 10) - getTerrainY(worldX - 10);
           return Math.atan2(dy, 20);
         }
-
-        // Iconic Lava Tour Merapi Landmarks
-        const LANDMARKS = [
-          {
-            kind: 'museum',
-            meters: 475,
-            x: 475 * PIXELS_PER_METER,
-            y: 0,
-            label: 'Museum Mbah Maridjan',
-          },
-          {
-            kind: 'petilasan',
-            meters: 950,
-            x: 950 * PIXELS_PER_METER,
-            y: 0,
-            label: 'Petilasan Mbah Maridjan',
-          },
-          {
-            kind: 'bunker',
-            meters: 1415,
-            x: 1415 * PIXELS_PER_METER,
-            y: 0,
-            label: 'Bunker Kaliadem',
-          },
-        ];
 
         // Scenery props along the route (pine trees, shrubs, boulders, milestones)
         const ROUTE_PROPS = [];
@@ -1248,7 +1844,7 @@
           }
 
           // Distance Signs every 250 m
-          for (let m = 250; m <= 1250; m += 250) {
+          for (let m = 250; m <= FINISH_METERS - 250; m += 250) {
             const wx = m * PIXELS_PER_METER;
             ROUTE_PROPS.push({
               kind: 'sign',
@@ -1268,7 +1864,7 @@
           coinsList = [];
           fuelList = [];
 
-          // Souvenir coins spaced nicely along the 1,500m route
+          // Souvenir coins spaced nicely along the 2,000m route
           for (let m = 65; m < FINISH_METERS - 25; m += 26) {
             const jitter = (hash(m * 1.9) - 0.5) * 8;
             const cm = m + jitter;
@@ -1277,8 +1873,8 @@
             coinsList.push({ x: wx, y: wy, collected: false, phase: hash(m) * Math.PI * 2 });
           }
 
-          // Fuel jerrycans every ~230m (essential for reaching 1,500m!)
-          const fuelMeters = [210, 460, 690, 930, 1175, 1360];
+          // Fuel jerrycans along the route including final river stretch
+          const fuelMeters = [210, 460, 690, 930, 1175, 1360, 1680];
           for (let i = 0; i < fuelMeters.length; i++) {
             const wx = fuelMeters[i] * PIXELS_PER_METER;
             const wy = getTerrainY(wx) - 24;
@@ -1336,10 +1932,12 @@
           leanBack: false,
         };
 
-        let gameState = 'TITLE_MENU'; // 'TITLE_MENU' | 'PLAYING' | 'GAME_OVER' | 'VICTORY'
+        let gameState = 'TITLE_MENU'; // 'TITLE_MENU' | 'UPGRADE_MENU' | 'LANDMARK_INFO' | 'PLAYING' | 'GAME_OVER' | 'VICTORY'
         let selectedColor = 'red';
         let endReason = '';
+        let hoveredLandmark = null;
         let globalTime = 0;
+        let playTime = 0;
         let dustTimer = 0;
         let exhaustTimer = 0;
 
@@ -1362,9 +1960,22 @@
           comfort: 100,
           coins: 0,
           inWater: false,
+          inFinaleRiver: false,
+          riverBoostActive: false,
+          riverBoostTriggered: false,
+          passengersWet: false,
+          wetTimer: 0,
+          lastCheerIndex: -1,
           surfaceType: 'tanah',
           flipTimer: 0,
           maxMeters: 0,
+          comfortAlert: '',
+          comfortAlertType: 'warn',
+          comfortAlertTimer: 0,
+          comfortBonusCoins: 0,
+          lastMoodWarnTime: -10,
+          lastGoodMoodTime: -10,
+          minComfortSeen: 100,
         };
 
         const camera = {
@@ -1373,9 +1984,27 @@
           shake: 0,
         };
 
+        function clearInputs() {
+          input.gas = false;
+          input.brake = false;
+          input.leanFwd = false;
+          input.leanBack = false;
+          btnGas.classList.remove('active');
+          btnBrake.classList.remove('active');
+          btnLeanFwd.classList.remove('active');
+          btnLeanBack.classList.remove('active');
+        }
+
         function resetGame(startPlaying) {
+          clearInputs();
           generateCollectibles();
           particles.length = 0;
+          playTime = 0;
+          hoveredLandmark = null;
+          canvas.style.cursor = 'default';
+          for (let i = 0; i < LANDMARKS.length; i++) {
+            LANDMARKS[i].revealed = false;
+          }
 
           jeep.x = 12 * PIXELS_PER_METER;
           jeep.vx = 0;
@@ -1389,9 +2018,22 @@
           jeep.comfort = 100;
           jeep.coins = 0;
           jeep.inWater = false;
+          jeep.inFinaleRiver = false;
+          jeep.riverBoostActive = false;
+          jeep.riverBoostTriggered = false;
+          jeep.passengersWet = false;
+          jeep.wetTimer = 0;
+          jeep.lastCheerIndex = -1;
           jeep.surfaceType = 'tanah';
           jeep.flipTimer = 0;
           jeep.maxMeters = 0;
+          jeep.comfortAlert = '';
+          jeep.comfortAlertType = 'warn';
+          jeep.comfortAlertTimer = 0;
+          jeep.comfortBonusCoins = 0;
+          jeep.lastMoodWarnTime = -10;
+          jeep.lastGoodMoodTime = -10;
+          jeep.minComfortSeen = 100;
 
           syncJeepGeometry();
 
@@ -1401,6 +2043,7 @@
 
           endReason = '';
           gameState = startPlaying ? 'PLAYING' : 'TITLE_MENU';
+          renderGarageUI();
           updateOverlayVisibility();
           updateHUD();
         }
@@ -1454,6 +2097,24 @@
 
           // Check if tires are submerged in Kali Kuning water
           jeep.inWater = Boolean(river && jeep.y + WHEEL_RADIUS > river.waterY);
+          jeep.inFinaleRiver = Boolean(river && river.isFinale && jeep.inWater);
+
+          // Activate River Boost Skill on the final destination river stretch
+          if (jeep.inFinaleRiver) {
+            jeep.riverBoostActive = true;
+            jeep.passengersWet = true;
+            jeep.wetTimer += dt;
+            if (!jeep.riverBoostTriggered) {
+              jeep.riverBoostTriggered = true;
+              audio.playRiverBoost();
+              jeep.comfortAlert = 'BOOST SUNGAI!!';
+              jeep.comfortAlertType = 'boost';
+              jeep.comfortAlertTimer = 1.4;
+              jeep.lastCheerIndex = 0;
+            }
+          } else {
+            jeep.riverBoostActive = false;
+          }
 
           // Current & ahead slope to detect sharp crests / steep slopes
           const prevTerrainAngle = jeep.terrainAngle;
@@ -1471,29 +2132,48 @@
           // Gravity component along slope (positive terrainAngle = downhill to right -> accelerates right)
           netAccel += GRAVITY * sinTheta * 0.72;
 
-          // Surface grip & rolling drag
-          let gripMultiplier = 1.0;
+          const engineLvl = garage.upgrades.engine;
+          const suspLvl = garage.upgrades.suspension;
+          const tireLvl = garage.upgrades.tires;
+          const tankLvl = garage.upgrades.tank;
+
+          const accelMult = 1 + (engineLvl - 1) * 0.12;
+          const baseMaxForward = MAX_FORWARD_SPEED * (1 + (engineLvl - 1) * 0.05);
+          const maxForwardSpeed = jeep.riverBoostActive ? baseMaxForward * 1.44 : baseMaxForward;
+
+          // Surface grip & rolling drag (enhanced by Tire upgrade & Finale River Skill Boost)
+          let gripMultiplier = 1.0 + (tireLvl - 1) * 0.03;
           let rollingDrag = 0.24;
           if (biome.type === 'pasir') {
-            gripMultiplier = 0.76; // Volcanic sand has slip
-            rollingDrag = 0.56;
+            gripMultiplier = 0.76 + (tireLvl - 1) * 0.065; // Volcanic sand has slip
+            rollingDrag = 0.56 * (1 - (tireLvl - 1) * 0.12);
           } else if (biome.type === 'batu') {
-            gripMultiplier = 0.88;
+            gripMultiplier = 0.88 + (tireLvl - 1) * 0.04;
             rollingDrag = 0.36;
           }
           if (jeep.inWater) {
-            gripMultiplier = 0.78;
-            rollingDrag = 1.15; // Water resistance in Kali Kuning slows the jeep
+            if (jeep.riverBoostActive) {
+              gripMultiplier = 1.24 + (tireLvl - 1) * 0.05;
+              rollingDrag = 0.16; // Skill Boost cuts through river water cleanly!
+            } else {
+              gripMultiplier = 0.78 + (tireLvl - 1) * 0.06;
+              rollingDrag = 1.15 * (1 - (tireLvl - 1) * 0.08); // Water resistance in Kali Kuning slows the jeep
+            }
           }
 
-          // Engine Throttle & Braking (only if fuel > 0)
+          // Engine Throttle & Braking (only if fuel > 0, or auto-surge during River Boost Finale)
           const hasFuel = jeep.fuel > 0;
           let throttleEffort = 0;
 
-          if (hasFuel && input.gas) {
+          if (jeep.riverBoostActive) {
+            // Skill Boost surges forward across the destination river while planted on riverbed
+            const boostRatio = Math.max(0.25, 1 - Math.max(0, jeep.vx) / maxForwardSpeed);
+            netAccel += (ENGINE_ACCEL * accelMult + 380) * (input.gas ? 1.15 : 0.82) * boostRatio;
+            throttleEffort = 1;
+          } else if (hasFuel && input.gas) {
             // Engine torque fades slightly near top speed
-            const speedFactor = Math.max(0.15, 1 - Math.max(0, jeep.vx) / MAX_FORWARD_SPEED);
-            netAccel += ENGINE_ACCEL * gripMultiplier * speedFactor;
+            const speedFactor = Math.max(0.15, 1 - Math.max(0, jeep.vx) / maxForwardSpeed);
+            netAccel += ENGINE_ACCEL * accelMult * gripMultiplier * speedFactor;
             throttleEffort = 1;
           }
 
@@ -1504,7 +2184,7 @@
             } else if (hasFuel) {
               // Reverse gear
               const revFactor = Math.max(0.2, 1 - Math.max(0, -jeep.vx) / Math.abs(MAX_REVERSE_SPEED));
-              netAccel -= REVERSE_ACCEL * gripMultiplier * revFactor;
+              netAccel -= REVERSE_ACCEL * accelMult * gripMultiplier * revFactor;
               throttleEffort = 0.65;
             }
           }
@@ -1524,7 +2204,7 @@
           jeep.vx *= Math.exp(-rollingDrag * dt);
 
           // Speed caps
-          if (jeep.vx > MAX_FORWARD_SPEED) jeep.vx = MAX_FORWARD_SPEED;
+          if (jeep.vx > maxForwardSpeed) jeep.vx = maxForwardSpeed;
           if (jeep.vx < MAX_REVERSE_SPEED) jeep.vx = MAX_REVERSE_SPEED;
 
           // Move horizontally along terrain contour (scaled by cosTheta so path speed feels natural)
@@ -1538,26 +2218,28 @@
           // Re-sync exact wheel positions on the new terrain X
           syncJeepGeometry();
 
-          // 2. Fuel Consumption
+          // 2. Fuel Consumption (reduced by Tank upgrade & Skill Boost Sungai)
           if (hasFuel) {
+            const fuelBurnScale = (1 - (tankLvl - 1) * 0.12) * (jeep.riverBoostActive ? 0.35 : 1);
             const idleBurn = 0.28;
             const driveBurn = throttleEffort * (biome.type === 'pasir' ? 2.15 : 1.55);
-            jeep.fuel = Math.max(0, jeep.fuel - (idleBurn + driveBurn) * dt);
+            jeep.fuel = Math.max(0, jeep.fuel - (idleBurn + driveBurn) * fuelBurnScale * dt);
           }
 
           // 3. Heavy Suspension Vertical Bounce & Andesite Rock Impacts
           const dTerrainAngle = jeep.terrainAngle - prevTerrainAngle;
           const bumpImpulse = Math.abs(dTerrainAngle) * speedAbs * 0.85;
 
-          // Spring-damper for chassis vertical suspension travel
+          // Spring-damper for chassis vertical suspension travel (improved by Suspension upgrade)
           const suspSpring = 185;
-          const suspDamper = 13.5;
+          const suspDamper = 13.5 + (suspLvl - 1) * 1.4;
           const suspForce = -suspSpring * jeep.suspOffset - suspDamper * jeep.suspVel;
           jeep.suspVel += suspForce * dt;
 
           // Add terrain bump & rocky chatter into suspension
           if (biome.type === 'batu' && speedAbs > 75) {
-            jeep.suspVel += (Math.sin(jeep.x * 0.16) * speedAbs * 0.19) * dt;
+            const rockScale = 1 - (suspLvl - 1) * 0.12;
+            jeep.suspVel += (Math.sin(jeep.x * 0.16) * speedAbs * 0.19 * rockScale) * dt;
           }
           jeep.suspOffset += jeep.suspVel * dt;
           jeep.suspOffset = Math.max(-13, Math.min(13, jeep.suspOffset));
@@ -1595,53 +2277,110 @@
           jeep.frontCompression = Math.max(-10, Math.min(10, jeep.suspOffset + pitchDiff));
 
           // 5. Wheel Rotation (includes slight wheelspin in volcanic sand!)
-          const slipSpin = biome.type === 'pasir' && input.gas && hasFuel ? 115 : 0;
+          const slipSpin = biome.type === 'pasir' && input.gas && hasFuel ? Math.max(35, 115 - (tireLvl - 1) * 20) : 0;
           jeep.wheelSpinRate = (jeep.vx + slipSpin) / WHEEL_RADIUS;
           jeep.wheelAngle += jeep.wheelSpinRate * dt;
 
-          // 6. Passenger Comfort / Stability Meter
+          // 6. Passenger Comfort / Stability & Mood Reactions
+          const comfortDamp = 1 - (suspLvl - 1) * 0.18;
           const joltIntensity =
             Math.abs(jeep.suspVel) * 0.085 +
             bumpImpulse * 0.14 +
             Math.max(0, Math.abs(jeep.chassisRelAngle) - 0.38) * 18;
 
-          if (joltIntensity > 4.2) {
-            jeep.comfort = Math.max(0, jeep.comfort - (joltIntensity - 3.6) * 2.4 * dt);
-            camera.shake = Math.min(6, camera.shake + joltIntensity * 0.07);
+          jeep.comfortAlertTimer = Math.max(0, jeep.comfortAlertTimer - dt);
+
+          if (jeep.riverBoostActive) {
+            // In the final river attraction, splashing excites passengers (hysterical cheering, no jolt penalty!)
+            jeep.comfort = Math.min(100, jeep.comfort + 4.5 * dt);
+            camera.shake = Math.min(4.5, camera.shake + 0.65 * dt);
+
+            const cheerStep = Math.floor(jeep.wetTimer / 0.85);
+            if (cheerStep > jeep.lastCheerIndex) {
+              const CHEERS = ['WOOOHOOO!!', 'BASAH SEMUAAA!', 'SERU BANGET!!', 'YEEHAAW!!'];
+              jeep.lastCheerIndex = cheerStep;
+              jeep.comfortAlert = CHEERS[cheerStep % CHEERS.length];
+              jeep.comfortAlertType = 'boost';
+              jeep.comfortAlertTimer = 1.05;
+            }
+          } else if (joltIntensity > 4.2) {
+            jeep.comfort = Math.max(0, jeep.comfort - (joltIntensity - 3.6) * 2.4 * comfortDamp * dt);
+            camera.shake = Math.min(6, camera.shake + joltIntensity * 0.07 * comfortDamp);
+            if (jeep.comfort < jeep.minComfortSeen) jeep.minComfortSeen = jeep.comfort;
+
+            if (joltIntensity > 6.6 && globalTime - jeep.lastMoodWarnTime > 3.2) {
+              jeep.comfortAlert = jeep.comfort < 40 ? 'Hati-hati!' : 'Pelan, Pak!';
+              jeep.comfortAlertType = 'warn';
+              jeep.comfortAlertTimer = 1.45;
+              jeep.lastMoodWarnTime = globalTime;
+              audio.playMoodWarn();
+            }
           } else {
-            // Smooth driving gently restores passenger comfort
-            jeep.comfort = Math.min(100, jeep.comfort + 2.8 * dt);
+            // Smooth driving gently restores passenger comfort (faster with Plush Seats)
+            const recoveryRate = 2.8 + (suspLvl - 1) * 1.1;
+            jeep.comfort = Math.min(100, jeep.comfort + recoveryRate * dt);
+            if (
+              jeep.comfort >= 88 &&
+              jeep.minComfortSeen < 72 &&
+              speedAbs > 45 &&
+              globalTime - jeep.lastGoodMoodTime > 5.0
+            ) {
+              jeep.comfortAlert = 'Nyaman!';
+              jeep.comfortAlertType = 'good';
+              jeep.comfortAlertTimer = 1.25;
+              jeep.minComfortSeen = jeep.comfort;
+              jeep.lastGoodMoodTime = globalTime;
+            }
           }
           camera.shake *= Math.exp(-8 * dt);
 
-          // 7. Particles (Volcanic Dust, Kali Kuning Splashes, Exhaust)
+          // 7. Particles (Volcanic Dust, Kali Kuning Splashes, Boost Water Curtains, Exhaust)
           dustTimer += dt;
-          if (speedAbs > 45 && dustTimer > (jeep.inWater ? 0.032 : 0.055)) {
+          const particleInterval = jeep.riverBoostActive ? 0.022 : jeep.inWater ? 0.032 : 0.055;
+          if (speedAbs > 45 && dustTimer > particleInterval) {
             dustTimer = 0;
             if (jeep.inWater) {
-              // Sparkling Kali Kuning water droplets
-              for (let k = 0; k < 2; k++) {
+              // Sparkling Kali Kuning water droplets (massive rooster tails during River Boost!)
+              const splashCount = jeep.riverBoostActive ? 5 : 2;
+              const splashBoost = jeep.riverBoostActive ? 1.85 : 1;
+              for (let k = 0; k < splashCount; k++) {
                 spawnParticle(
                   jeep.rearWheel.x - Math.sign(jeep.vx || 1) * 10,
                   jeep.rearWheel.y + WHEEL_RADIUS - 4,
-                  -jeep.vx * 0.25 + (Math.random() - 0.5) * 90,
-                  -85 - Math.random() * 115,
-                  3 + Math.random() * 3.5,
-                  0.45 + Math.random() * 0.25,
-                  'rgba(224, 242, 254, 0.88)',
-                  480
+                  -jeep.vx * (0.25 + Math.random() * 0.2) + (Math.random() - 0.5) * 110,
+                  (-95 - Math.random() * 135) * splashBoost,
+                  (3 + Math.random() * 3.8) * (jeep.riverBoostActive ? 1.25 : 1),
+                  0.48 + Math.random() * 0.28,
+                  k % 2 === 0 ? 'rgba(224, 242, 254, 0.92)' : 'rgba(125, 211, 252, 0.85)',
+                  490
                 );
               }
-              spawnParticle(
-                jeep.frontWheel.x,
-                jeep.frontWheel.y + WHEEL_RADIUS - 4,
-                -jeep.vx * 0.15 + (Math.random() - 0.5) * 70,
-                -65 - Math.random() * 90,
-                2.8 + Math.random() * 2.8,
-                0.38 + Math.random() * 0.2,
-                'rgba(186, 230, 253, 0.82)',
-                460
-              );
+              const frontSplashCount = jeep.riverBoostActive ? 3 : 1;
+              for (let f = 0; f < frontSplashCount; f++) {
+                spawnParticle(
+                  jeep.frontWheel.x,
+                  jeep.frontWheel.y + WHEEL_RADIUS - 4,
+                  -jeep.vx * 0.22 + (Math.random() - 0.5) * 90,
+                  (-75 - Math.random() * 115) * splashBoost,
+                  2.8 + Math.random() * 3.2,
+                  0.42 + Math.random() * 0.22,
+                  'rgba(186, 230, 253, 0.88)',
+                  470
+                );
+              }
+              // Overhead soaking splash droplets landing on the tourists!
+              if (jeep.riverBoostActive) {
+                spawnParticle(
+                  jeep.x - 24 + (Math.random() - 0.5) * 28,
+                  jeep.y - 46,
+                  -jeep.vx * 0.14 + (Math.random() - 0.5) * 55,
+                  -65 - Math.random() * 65,
+                  2.5 + Math.random() * 2,
+                  0.42 + Math.random() * 0.18,
+                  'rgba(224, 242, 254, 0.95)',
+                  420
+                );
+              }
             } else {
               // Volcanic dust / sand plume from rear tire
               const dustColor =
@@ -1706,7 +2445,7 @@
             const dyF = f.y - cy;
             if (dxF * dxF + dyF * dyF < 46 * 46) {
               f.collected = true;
-              jeep.fuel = Math.min(100, jeep.fuel + 36);
+              jeep.fuel = Math.min(100, jeep.fuel + 36 + (tankLvl - 1) * 4);
               audio.playFuel();
               for (let p = 0; p < 8; p++) {
                 spawnParticle(
@@ -1726,7 +2465,7 @@
           // 9. Engine Audio Update
           audio.updateEngine(
             hasFuel,
-            Math.min(1, speedAbs / MAX_FORWARD_SPEED),
+            Math.min(1, speedAbs / maxForwardSpeed),
             throttleEffort > 0,
             jeep.inWater,
             dt
@@ -1753,6 +2492,12 @@
           // Lose 2: Out of Fuel & Come to a Stop
           if (jeep.fuel <= 0 && Math.abs(jeep.vx) < 14) {
             triggerEnd('GAME_OVER', 'Bahan Bakar Habis!');
+            return;
+          }
+
+          // Lose 3: Passenger Comfort Depleted
+          if (jeep.comfort <= 0) {
+            triggerEnd('GAME_OVER', 'Penumpang Tidak Nyaman!');
             return;
           }
 
@@ -1783,59 +2528,128 @@
         }
 
         function triggerEnd(state, reason) {
+          clearInputs();
           gameState = state;
           endReason = reason;
           audio.updateEngine(false, 0, false, false, 0.016);
+
           if (state === 'VICTORY') {
+            jeep.comfortBonusCoins = jeep.comfort >= 80 ? 15 : jeep.comfort >= 60 ? 8 : 0;
             audio.playVictory();
           } else {
+            jeep.comfortBonusCoins = 0;
             audio.playFail();
           }
+
+          garage.bankCoins += jeep.coins + jeep.comfortBonusCoins;
+          saveGarage();
+          renderGarageUI();
+
           updateOverlayVisibility();
           populateEndScreen();
         }
 
         // =====================================================================
-        // HUD & UI UPDATES
+        // HUD & UI UPDATES (APPLE MINIMALIST DOCK & GARAGE)
         // =====================================================================
+        function renderGarageUI() {
+          startCoinMeta.textContent = `Tabungan: ${garage.bankCoins.toLocaleString('id-ID')} koin`;
+          garageCoinVal.textContent = `${garage.bankCoins.toLocaleString('id-ID')} koin`;
+
+          upgradeList.innerHTML = '';
+          for (let i = 0; i < UPGRADE_DEFS.length; i++) {
+            const def = UPGRADE_DEFS[i];
+            const lvl = garage.upgrades[def.key] || 1;
+            const isMax = lvl >= MAX_UPGRADE_LEVEL;
+            const cost = isMax ? 0 : UPGRADE_COSTS[lvl - 1];
+            const canAfford = !isMax && garage.bankCoins >= cost;
+
+            const row = document.createElement('div');
+            row.className = 'upgrade-row';
+
+            const info = document.createElement('div');
+            info.className = 'upgrade-info';
+
+            const head = document.createElement('div');
+            head.className = 'upgrade-head';
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'upgrade-name';
+            nameEl.textContent = def.name;
+
+            const lvlEl = document.createElement('span');
+            lvlEl.className = 'upgrade-lvl';
+            lvlEl.textContent = `Lv. ${lvl}/${MAX_UPGRADE_LEVEL}`;
+
+            head.appendChild(nameEl);
+            head.appendChild(lvlEl);
+
+            const descEl = document.createElement('p');
+            descEl.className = 'upgrade-desc';
+            descEl.textContent = def.desc;
+
+            const pips = document.createElement('div');
+            pips.className = 'level-pips';
+            for (let p = 1; p <= MAX_UPGRADE_LEVEL; p++) {
+              const pip = document.createElement('span');
+              pip.className = p <= lvl ? 'level-pip filled' : 'level-pip';
+              pips.appendChild(pip);
+            }
+
+            info.appendChild(head);
+            info.appendChild(descEl);
+            info.appendChild(pips);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'upgrade-buy-btn';
+            btn.dataset.upgrade = def.key;
+            if (isMax) {
+              btn.textContent = 'Maks';
+              btn.disabled = true;
+            } else {
+              btn.textContent = `${cost} koin`;
+              btn.disabled = !canAfford;
+            }
+
+            row.appendChild(info);
+            row.appendChild(btn);
+            upgradeList.appendChild(row);
+          }
+        }
+
         function updateHUD() {
           const m = Math.min(FINISH_METERS, Math.max(0, Math.floor(jeep.x / PIXELS_PER_METER)));
           const pctDist = Math.min(100, (m / FINISH_METERS) * 100);
-          distVal.textContent = `${m.toLocaleString('id-ID')} / 1.500 m`;
+          distVal.textContent = `${m.toLocaleString('id-ID')} / 2.000 m`;
           distBar.style.width = `${pctDist.toFixed(1)}%`;
 
           const fuelPct = Math.round(jeep.fuel);
-          fuelVal.textContent = `${fuelPct}%`;
+          fuelVal.textContent = fuelPct <= 18 ? `${fuelPct}% !` : `${fuelPct}%`;
           fuelBar.style.width = `${fuelPct}%`;
           if (fuelPct <= 18) {
-            fuelBar.style.background = '#ef4444';
-            fuelState.textContent = 'Bensin Kritis!';
-            fuelState.className = 'metric-status danger';
-          } else if (fuelPct <= 38) {
-            fuelBar.style.background = '#f59e0b';
-            fuelState.textContent = 'Menipis';
-            fuelState.className = 'metric-status warn';
+            fuelBar.style.background = '#ff3b30';
+            fuelVal.className = 'hud-val danger';
+          } else if (fuelPct <= 35) {
+            fuelBar.style.background = '#ff9500';
+            fuelVal.className = 'hud-val warn';
           } else {
-            fuelBar.style.background = '#10b981';
-            fuelState.textContent = 'Cukup';
-            fuelState.className = 'metric-status';
+            fuelBar.style.background = '#34c759';
+            fuelVal.className = 'hud-val';
           }
 
           const comfPct = Math.round(jeep.comfort);
           comfortVal.textContent = `${comfPct}%`;
           comfortBar.style.width = `${comfPct}%`;
           if (comfPct <= 30) {
-            comfortBar.style.background = '#ef4444';
-            comfortState.textContent = 'Terguncang!';
-            comfortState.className = 'metric-status danger';
-          } else if (comfPct <= 62) {
-            comfortBar.style.background = '#f59e0b';
-            comfortState.textContent = 'Bergelombang';
-            comfortState.className = 'metric-status warn';
+            comfortBar.style.background = '#ff3b30';
+            comfortVal.className = 'hud-val danger';
+          } else if (comfPct <= 60) {
+            comfortBar.style.background = '#ff9500';
+            comfortVal.className = 'hud-val warn';
           } else {
-            comfortBar.style.background = '#10b981';
-            comfortState.textContent = 'Stabil';
-            comfortState.className = 'metric-status';
+            comfortBar.style.background = '#34c759';
+            comfortVal.className = 'hud-val';
           }
 
           coinVal.textContent = String(jeep.coins);
@@ -1843,33 +2657,69 @@
           const currentMeters = jeep.x / PIXELS_PER_METER;
           const biome = getBiomeAtMeter(currentMeters);
           let zoneText = biome.label;
-          for (let i = 0; i < LANDMARKS.length; i++) {
-            if (Math.abs(currentMeters - LANDMARKS[i].meters) < 34) {
-              zoneText = `Situs: ${LANDMARKS[i].label}`;
-              break;
+          if (jeep.riverBoostActive) {
+            zoneText = 'Skill Boost Sungai Aktif!';
+          } else {
+            for (let i = 0; i < LANDMARKS.length; i++) {
+              if (Math.abs(currentMeters - LANDMARKS[i].meters) < 34) {
+                zoneText = LANDMARKS[i].revealed
+                  ? LANDMARKS[i].label
+                  : 'Bangunan Wisata · Ketuk untuk info';
+                break;
+              }
             }
           }
           zoneIndicator.textContent = zoneText;
+          zoneIndicator.classList.toggle('boost', jeep.riverBoostActive);
         }
 
         function updateOverlayVisibility() {
           const isTitle = gameState === 'TITLE_MENU';
+          const isUpgrade = gameState === 'UPGRADE_MENU';
+          const isLandmark = gameState === 'LANDMARK_INFO';
           const isPlaying = gameState === 'PLAYING';
           const isEnded = gameState === 'VICTORY' || gameState === 'GAME_OVER';
 
           startOverlay.classList.toggle('hidden', !isTitle);
+          upgradeOverlay.classList.toggle('hidden', !isUpgrade);
+          landmarkOverlay.classList.toggle('hidden', !isLandmark);
           endOverlay.classList.toggle('hidden', !isEnded);
-          hudBar.classList.toggle('hidden', isTitle);
+          hudBar.classList.toggle('hidden', isTitle || isUpgrade);
           zoneIndicator.classList.toggle('hidden', !isPlaying);
-          desktopHint.classList.toggle('hidden', !isPlaying);
+          desktopHint.classList.toggle('hidden', !isPlaying || playTime > 5.5);
 
-          // Show touch controls when playing on mobile/touch or compact screen
-          const showTouch =
-            isPlaying &&
-            (window.innerWidth <= 1024 ||
-              'ontouchstart' in window ||
-              navigator.maxTouchPoints > 0);
+          const isCoarsePointer =
+            typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+          const showTouch = isPlaying && (isCoarsePointer || window.innerWidth <= 900);
           touchControls.classList.toggle('hidden', !showTouch);
+        }
+
+        function openLandmarkInfo(lm) {
+          if (!lm) return;
+          clearInputs();
+          lm.revealed = true;
+          hoveredLandmark = null;
+          canvas.style.cursor = 'default';
+          audio.updateEngine(false, 0, false, false, 0.016);
+          if (!audio.initialized) audio.init();
+          audio.playInfo();
+
+          landmarkIcon.style.background = lm.iconBg;
+          landmarkTitle.textContent = lm.label;
+          landmarkSubtitle.textContent = lm.subtitle;
+          landmarkDesc.textContent = lm.desc;
+          landmarkFactLabel.textContent = lm.factLabel;
+          landmarkFact.textContent = lm.fact;
+
+          gameState = 'LANDMARK_INFO';
+          updateHUD();
+          updateOverlayVisibility();
+        }
+
+        function closeLandmarkInfo() {
+          if (gameState !== 'LANDMARK_INFO') return;
+          gameState = 'PLAYING';
+          updateOverlayVisibility();
         }
 
         function populateEndScreen() {
@@ -1877,30 +2727,48 @@
             gameState === 'VICTORY'
               ? FINISH_METERS
               : Math.max(0, Math.floor(jeep.x / PIXELS_PER_METER));
+          const comfPct = Math.round(jeep.comfort);
 
           if (gameState === 'VICTORY') {
-            endBadge.textContent = 'Pos Akhir Tercapai';
-            endBadge.className = 'end-badge win';
-            endTitle.textContent = 'Lava Tour Merapi Berhasil!';
-            const comfortTxt =
-              jeep.comfort >= 75
-                ? 'Wisatawan sangat puas dengan laju jeep yang halus!'
-                : 'Perjalanan menantang berhasil ditaklukkan hingga pos akhir.';
-            endDesc.textContent = comfortTxt;
-          } else {
-            endBadge.textContent = 'Perjalanan Terhenti';
-            endBadge.className = 'end-badge lose';
-            endTitle.textContent = endReason;
+            endGlyph.className = 'status-glyph win';
+            glyphWin.style.display = 'block';
+            glyphLose.style.display = 'none';
+            endTitle.textContent = 'Pos Akhir Tercapai';
             endDesc.textContent =
-              endReason === 'Bahan Bakar Habis!'
-                ? 'Tangki bensin kosong sebelum mencapai pos akhir. Ambil jeriken merah di sepanjang jalur!'
-                : 'Jeep kehilangan keseimbangan di jalur curam. Gunakan W/S atau Panah Atas-Bawah untuk menjaga bobot.';
+              comfPct >= 80
+                ? 'Wisatawan basah kuyup & sangat puas merasakan Boost Sungai Merapi!'
+                : comfPct >= 60
+                  ? 'Atraksi Boost Sungai selesai hingga pos akhir 2.000 m.'
+                  : 'Perjalanan menantang selesai di sungai destinasi akhir 2.000 m.';
+          } else {
+            endGlyph.className = 'status-glyph lose';
+            glyphWin.style.display = 'none';
+            glyphLose.style.display = 'block';
+            endTitle.textContent = endReason;
+            if (endReason === 'Bahan Bakar Habis!') {
+              endDesc.textContent = 'Ambil jeriken bensin merah di sepanjang jalur sebelum tangki kosong.';
+            } else if (endReason === 'Penumpang Tidak Nyaman!') {
+              endDesc.textContent =
+                'Kurangi kecepatan di jalan berbatu & upgrade suspensi agar penumpang tidak terguncang.';
+            } else {
+              endDesc.textContent =
+                'Gunakan W/S atau Panah Atas-Bawah untuk menjaga keseimbangan di tanjakan.';
+            }
           }
 
           sumDist.textContent = `${finalMeters.toLocaleString('id-ID')} m`;
           sumCoins.textContent = `${jeep.coins} koin`;
+
+          if (jeep.comfortBonusCoins > 0) {
+            sumBonusRow.style.display = 'flex';
+            sumBonus.textContent = `+${jeep.comfortBonusCoins} koin`;
+          } else {
+            sumBonusRow.style.display = 'none';
+          }
+
           sumFuel.textContent = `${Math.round(jeep.fuel)}%`;
-          sumComfort.textContent = `${Math.round(jeep.comfort)}%`;
+          const moodText = comfPct >= 80 ? 'Puas' : comfPct >= 50 ? 'Cukup' : 'Terguncang';
+          sumComfort.textContent = `${comfPct}% (${moodText})`;
         }
 
         // =====================================================================
@@ -1948,9 +2816,9 @@
           // 3. Slow Drifting Morning Clouds
           drawClouds(w, h);
 
-          // 4. Parallax Layer: Pine Hills (Far & Near)
-          drawPineHills(w, h, 0.14, h * 0.62, '#3d6e54', 44, 0.0055);
-          drawPineHills(w, h, 0.28, h * 0.69, '#2b533e', 56, 0.0072);
+          // 4. Parallax Layer: Pine Hills (Far & Near) with Eruption-Damaged Villager Houses
+          drawPineHills(w, h, 0.14, h * 0.62, '#3d6e54', 44, 0.0055, true, 0.68);
+          drawPineHills(w, h, 0.28, h * 0.69, '#2b533e', 56, 0.0072, true, 1.0);
 
           // Camera Transform into World Space
           const shakeX = (Math.random() - 0.5) * camera.shake;
@@ -1968,9 +2836,9 @@
           drawRouteProps(viewLeft, viewRight);
           drawLandmarks(viewLeft, viewRight);
 
-          // 6. Start Basecamp Arch & 1,500m Finish Gate
+          // 6. Start Basecamp Arch & 2,000m Finish Gate
           drawGate(0, 'BASECAMP MERAPI', '#b45309', '#fef3c7');
-          drawGate(FINISH_X, 'POS AKHIR · 1.500 M', '#be123c', '#ffffff');
+          drawGate(FINISH_X, 'POS AKHIR · 2.000 M', '#be123c', '#ffffff');
 
           // 7. Kali Kuning River Basins (behind/over riverbed)
           drawRivers(viewLeft, viewRight);
@@ -1991,8 +2859,8 @@
         }
 
         function drawMerapiVolcano(w, h) {
-          const parallaxX = -camera.x * 0.025;
-          const peakX = w * 0.56 + (parallaxX % 380);
+          const progress = Math.max(0, Math.min(1, camera.x / FINISH_X));
+          const peakX = w * 0.62 - progress * (w * 0.2);
           const baseY = h * 0.68;
           const peakY = h * 0.19;
 
@@ -2058,33 +2926,211 @@
           }
         }
 
-        function drawPineHills(w, h, speed, baseY, color, amp, freq) {
+        function drawDamagedVillagerHouse(sx, sy, scale, variant, isFar) {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.scale(scale, scale);
+          if (isFar) ctx.globalAlpha = 0.86;
+
+          const wallColor = variant === 1 ? '#b8b2aa' : '#cbc4bc';
+          const sootColor = isFar ? 'rgba(41, 37, 36, 0.36)' : 'rgba(28, 25, 23, 0.5)';
+          const roofColor = variant === 2 ? '#6b2c1a' : '#7c2d12';
+
+          // Ground rubble / ash mound at base
+          ctx.fillStyle = '#44403c';
+          ctx.fillRect(-24, -2, 48, 5);
+          ctx.fillStyle = '#78716c';
+          ctx.fillRect(-19, -4, 6, 3);
+          ctx.fillRect(11, -3, 7, 3);
+
+          // Damaged brick & plaster walls (with jagged collapsed cutout)
+          ctx.fillStyle = wallColor;
+          ctx.beginPath();
+          if (variant === 0) {
+            // Left corner collapsed lower
+            ctx.moveTo(-18, 0);
+            ctx.lineTo(-18, -11);
+            ctx.lineTo(-9, -15);
+            ctx.lineTo(-4, -22);
+            ctx.lineTo(18, -22);
+            ctx.lineTo(18, 0);
+          } else if (variant === 1) {
+            // Center roof cave-in gap
+            ctx.moveTo(-19, 0);
+            ctx.lineTo(-19, -21);
+            ctx.lineTo(-5, -21);
+            ctx.lineTo(0, -13);
+            ctx.lineTo(6, -20);
+            ctx.lineTo(19, -20);
+            ctx.lineTo(19, 0);
+          } else {
+            // Right side wall crumbled
+            ctx.moveTo(-17, 0);
+            ctx.lineTo(-17, -23);
+            ctx.lineTo(4, -23);
+            ctx.lineTo(10, -14);
+            ctx.lineTo(17, -9);
+            ctx.lineTo(17, 0);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Burn / volcanic ash streaks down the walls
+          ctx.fillStyle = sootColor;
+          ctx.fillRect(-16, -18, 7, 16);
+          ctx.fillRect(4, -19, 9, 17);
+
+          // Exposed charred wooden roof rafters sticking out
+          ctx.strokeStyle = '#3f2305';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-12, -21);
+          ctx.lineTo(-6, -30);
+          ctx.moveTo(2, -18);
+          ctx.lineTo(7, -28);
+          ctx.moveTo(11, -21);
+          ctx.lineTo(14, -27);
+          ctx.stroke();
+
+          // Tilted / half-collapsed terracotta roof covered in gray volcanic ash
+          ctx.save();
+          if (variant === 0) {
+            ctx.translate(4, -21);
+            ctx.rotate(0.14);
+            ctx.fillStyle = roofColor;
+            ctx.beginPath();
+            ctx.moveTo(-16, 2);
+            ctx.lineTo(0, -12);
+            ctx.lineTo(17, 1);
+            ctx.closePath();
+            ctx.fill();
+            // Ash edge
+            ctx.strokeStyle = '#a8a29e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-15, 1);
+            ctx.lineTo(0, -11);
+            ctx.lineTo(16, 0);
+            ctx.stroke();
+          } else if (variant === 1) {
+            // Split broken roof halves sagging inward
+            ctx.fillStyle = roofColor;
+            ctx.beginPath();
+            ctx.moveTo(-22, -19);
+            ctx.lineTo(-9, -30);
+            ctx.lineTo(-2, -18);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(4, -17);
+            ctx.lineTo(12, -29);
+            ctx.lineTo(22, -18);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.translate(-5, -22);
+            ctx.rotate(-0.16);
+            ctx.fillStyle = roofColor;
+            ctx.beginPath();
+            ctx.moveTo(-16, 1);
+            ctx.lineTo(-1, -11);
+            ctx.lineTo(13, 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#9ca3af';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-15, 0);
+            ctx.lineTo(-1, -10);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Dark damaged doorway & crooked empty window
+          ctx.fillStyle = '#1c1917';
+          ctx.fillRect(-3, -13, 7, 13);
+          ctx.fillRect(-13, -14, 6, 6);
+          ctx.fillRect(8, -13, 6, 6);
+
+          // Hanging crooked window shutter
+          ctx.strokeStyle = '#57534e';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(8, -13);
+          ctx.lineTo(6, -6);
+          ctx.stroke();
+
+          // Scorched leafless dead tree stump next to ruined house
+          ctx.strokeStyle = '#3f2e21';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(23, 0);
+          ctx.lineTo(22, -15);
+          ctx.lineTo(27, -21);
+          ctx.moveTo(22, -12);
+          ctx.lineTo(17, -17);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        function drawPineHills(w, h, speed, baseY, color, amp, freq, withRuins = false, ruinScale = 1) {
           const offset = camera.x * speed;
+          const hillY = (wx) =>
+            baseY + Math.sin(wx * freq) * amp + Math.cos(wx * freq * 2.1 + 1.4) * (amp * 0.4);
+
           ctx.fillStyle = color;
           ctx.beginPath();
           ctx.moveTo(0, h);
           for (let sx = 0; sx <= w + 24; sx += 24) {
-            const wx = sx + offset;
-            const hy =
-              baseY +
-              Math.sin(wx * freq) * amp +
-              Math.cos(wx * freq * 2.1 + 1.4) * (amp * 0.4);
-            ctx.lineTo(sx, hy);
+            ctx.lineTo(sx, hillY(sx + offset));
           }
           ctx.lineTo(w, h);
           ctx.closePath();
           ctx.fill();
 
-          // Subtle pine ridge silhouettes along the hilltop
+          // Collect deterministic damaged villager house slots on elevated hill ridges
+          const ruinStep = ruinScale < 0.85 ? 270 : 215;
+          const firstRuin = Math.floor((offset - 60) / ruinStep) * ruinStep;
+          const ruinPositions = [];
+          if (withRuins) {
+            for (let rx = firstRuin; rx < offset + w + 80; rx += ruinStep) {
+              const rHash = hash(rx * 0.071 + ruinStep);
+              if (rHash > 0.36) {
+                const jitterX = (hash(rx * 0.19) - 0.5) * 44;
+                const wx = rx + jitterX;
+                const hy = hillY(wx);
+                // Place on visible hill crests/slopes so ruins stand out cleanly on the green hills
+                if (hy < baseY + amp * 0.25) {
+                  ruinPositions.push({
+                    wx,
+                    sx: wx - offset,
+                    sy: hy + 5,
+                    variant: Math.floor(hash(rx * 0.31) * 3) % 3,
+                    s: ruinScale * (0.88 + hash(rx * 0.43) * 0.24),
+                  });
+                }
+              }
+            }
+          }
+
+          // Subtle pine ridge silhouettes along the hilltop (skip right behind ruined houses)
           ctx.fillStyle = color;
           const step = 38;
           const firstTree = Math.floor(offset / step) * step;
           for (let wx = firstTree; wx < offset + w + step; wx += step) {
+            let nearRuin = false;
+            for (let ri = 0; ri < ruinPositions.length; ri++) {
+              if (Math.abs(wx - ruinPositions[ri].wx) < 26 * ruinScale) {
+                nearRuin = true;
+                break;
+              }
+            }
+            if (nearRuin) continue;
+
             const sx = wx - offset;
-            const hy =
-              baseY +
-              Math.sin(wx * freq) * amp +
-              Math.cos(wx * freq * 2.1 + 1.4) * (amp * 0.4);
+            const hy = hillY(wx);
             const th = 16 + hash(wx * 0.13) * 14;
             ctx.beginPath();
             ctx.moveTo(sx, hy - th);
@@ -2092,6 +3138,12 @@
             ctx.lineTo(sx + th * 0.42, hy + 4);
             ctx.closePath();
             ctx.fill();
+          }
+
+          // Draw eruption-damaged villager houses perched on the green hills
+          for (let ri = 0; ri < ruinPositions.length; ri++) {
+            const rp = ruinPositions[ri];
+            drawDamagedVillagerHouse(rp.sx, rp.sy, rp.s, rp.variant, ruinScale < 0.85);
           }
         }
 
@@ -2249,8 +3301,12 @@
               ctx.fillStyle = '#e7e5e4';
               ctx.fillRect(72, -36, 20, 14);
 
-              // Signboard
-              drawLandmarkSign(0, -142, 'MUSEUM MBAH MARIDJAN', '#7c2d12', '#fef3c7');
+              // Signboard only appears after tapping the building; before tapping show subtle (i) marker
+              if (lm.revealed) {
+                drawLandmarkSign(0, -142, 'MUSEUM MBAH MARIDJAN', '#7c2d12', '#fef3c7');
+              } else {
+                drawLandmarkInfoMarker(lm.hintPos.x, lm.hintPos.y, hoveredLandmark === lm);
+              }
             } else if (lm.kind === 'petilasan') {
               // ---------------------------------------------------------------
               // BANGUNAN PETILASAN (Pendopo Jawa & Gapura Batu Andesit)
@@ -2314,8 +3370,12 @@
               ctx.arc(32, -137, 4.5, 0, Math.PI * 2);
               ctx.fill();
 
-              // Signboard
-              drawLandmarkSign(8, -152, 'PETILASAN MBAH MARIDJAN', '#78350f', '#fef3c7');
+              // Signboard only appears after tapping the building; before tapping show subtle (i) marker
+              if (lm.revealed) {
+                drawLandmarkSign(8, -152, 'PETILASAN MBAH MARIDJAN', '#78350f', '#fef3c7');
+              } else {
+                drawLandmarkInfoMarker(lm.hintPos.x, lm.hintPos.y, hoveredLandmark === lm);
+              }
             } else if (lm.kind === 'bunker') {
               // ---------------------------------------------------------------
               // BUNKER KALIADEM (Bunker Beton Bertulang & Pintu Baja)
@@ -2379,13 +3439,11 @@
 
               // Heavy Arched Steel Blast Door (Pintu Bunker)
               ctx.fillStyle = '#1e293b';
-              ctx.beginPath();
-              ctx.roundRect(-24, -58, 48, 62, [22, 22, 0, 0]);
+              drawRoundedRect(ctx, -24, -58, 48, 62, [22, 22, 0, 0]);
               ctx.fill();
 
               ctx.fillStyle = '#334155';
-              ctx.beginPath();
-              ctx.roundRect(-19, -53, 38, 55, [18, 18, 0, 0]);
+              drawRoundedRect(ctx, -19, -53, 38, 55, [18, 18, 0, 0]);
               ctx.fill();
 
               // Steel door rivets & locking wheel bar
@@ -2400,16 +3458,53 @@
               ctx.arc(10, -24, 4, 0, Math.PI * 2);
               ctx.fill();
 
-              // Signboard
-              drawLandmarkSign(0, -128, 'BUNKER KALIADEM', '#1e3a8a', '#f8fafc');
+              // Signboard only appears after tapping the building; before tapping show subtle (i) marker
+              if (lm.revealed) {
+                drawLandmarkSign(0, -128, 'BUNKER KALIADEM', '#1e3a8a', '#f8fafc');
+              } else {
+                drawLandmarkInfoMarker(lm.hintPos.x, lm.hintPos.y, hoveredLandmark === lm);
+              }
             }
 
             ctx.restore();
           }
         }
 
+        function drawLandmarkInfoMarker(ox, oy, isHovered) {
+          const pulse = (Math.sin(globalTime * 3.4) + 1) * 0.5;
+          const bob = Math.sin(globalTime * 2.8) * 2.2;
+          const cy = oy + bob;
+          const r = isHovered ? 13 : 11.5;
+
+          ctx.save();
+          // Subtle breathing outer ring to invite tap without showing text first
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.22 + pulse * 0.35).toFixed(2)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(ox, cy, r + 3.5 + pulse * 3, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Frosted white circular badge
+          ctx.fillStyle = isHovered ? '#007aff' : 'rgba(255, 255, 255, 0.92)';
+          ctx.beginPath();
+          ctx.arc(ox, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = isHovered ? '#ffffff' : 'rgba(0, 122, 255, 0.45)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          // Clean 'i' vector glyph (no text label before tapping)
+          ctx.fillStyle = isHovered ? '#ffffff' : '#007aff';
+          ctx.beginPath();
+          ctx.arc(ox, cy - 4.2, 1.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(ox - 1.25, cy - 1.2, 2.5, 6.8);
+          ctx.restore();
+        }
+
         function drawLandmarkSign(ox, oy, text, bgColor, textColor) {
-          ctx.font = '700 11px system-ui, sans-serif';
+          ctx.font = '600 11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
           const padX = 12;
           const boxW = ctx.measureText(text).width + padX * 2;
           const boxH = 24;
@@ -2419,12 +3514,11 @@
           ctx.fillRect(ox - 2, oy + boxH * 0.5, 4, 24);
 
           ctx.fillStyle = bgColor;
-          ctx.beginPath();
-          ctx.roundRect(ox - boxW * 0.5, oy - boxH * 0.5, boxW, boxH, 5);
+          drawRoundedRect(ctx, ox - boxW * 0.5, oy - boxH * 0.5, boxW, boxH, 6);
           ctx.fill();
 
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-          ctx.lineWidth = 1.4;
+          ctx.lineWidth = 1.2;
           ctx.stroke();
 
           ctx.fillStyle = textColor;
@@ -2466,13 +3560,15 @@
             ctx.fillStyle = grad;
             ctx.fillRect(rx1, r.waterY, rx2 - rx1, 95);
 
-            // Animated ripples on water top
+            // Animated ripples on water top (viewport-culled for 500m+ river)
             ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            for (let x = rx1; x <= rx2; x += 18) {
+            const rippleStart = Math.max(rx1, Math.floor((viewLeft - 24) / 18) * 18);
+            const rippleEnd = Math.min(rx2, viewRight + 24);
+            for (let x = rippleStart; x <= rippleEnd; x += 18) {
               const wy = r.waterY + Math.sin(x * 0.08 + globalTime * 4.5) * 2.2;
-              if (x === rx1) ctx.moveTo(x, wy);
+              if (x === rippleStart) ctx.moveTo(x, wy);
               else ctx.lineTo(x, wy);
             }
             ctx.stroke();
@@ -2580,8 +3676,7 @@
             ctx.fillStyle = '#dc2626';
             ctx.strokeStyle = '#fecaca';
             ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.roundRect(-12, -14, 24, 28, 4);
+            drawRoundedRect(ctx, -12, -14, 24, 28, 4);
             ctx.fill();
             ctx.stroke();
 
@@ -2606,9 +3701,10 @@
         }
 
         function drawCoilSpring(x1, y1, x2, y2) {
+          const suspLvl = garage.upgrades.suspension;
           // Shock damper core
-          ctx.strokeStyle = '#64748b';
-          ctx.lineWidth = 4;
+          ctx.strokeStyle = suspLvl >= 3 ? '#1e40af' : '#64748b';
+          ctx.lineWidth = suspLvl >= 2 ? 4.6 : 4;
           ctx.beginPath();
           ctx.moveTo(x1, y1);
           ctx.lineTo(x2, y2);
@@ -2622,7 +3718,7 @@
           const nx = -dy / len;
           const ny = dx / len;
 
-          ctx.strokeStyle = '#f59e0b';
+          ctx.strokeStyle = suspLvl >= 3 ? '#0ea5e9' : suspLvl >= 2 ? '#f59e0b' : '#cbd5e1';
           ctx.lineWidth = 2.2;
           ctx.beginPath();
           ctx.moveTo(x1, y1);
@@ -2636,18 +3732,21 @@
         }
 
         function drawWheel(wx, wy, angle) {
+          const tireLvl = garage.upgrades.tires;
           ctx.save();
           ctx.translate(wx, wy);
           ctx.rotate(angle);
 
-          // Knobby tire lugs
+          // Knobby tire lugs (deeper off-road treads when upgraded)
           ctx.fillStyle = '#18181b';
-          const lugs = 12;
+          const lugs = tireLvl >= 2 ? 14 : 12;
+          const lugW = tireLvl >= 2 ? 6.5 : 6;
+          const lugH = tireLvl >= 2 ? 6 : 5;
           for (let i = 0; i < lugs; i++) {
             const a = (i / lugs) * Math.PI * 2;
             ctx.save();
             ctx.rotate(a);
-            ctx.fillRect(-3, -WHEEL_RADIUS - 2, 6, 5);
+            ctx.fillRect(-lugW * 0.5, -WHEEL_RADIUS - (lugH - 3), lugW, lugH);
             ctx.restore();
           }
 
@@ -2657,14 +3756,14 @@
           ctx.arc(0, 0, WHEEL_RADIUS - 1, 0, Math.PI * 2);
           ctx.fill();
 
-          // Steel Off-Road Rim
-          ctx.fillStyle = '#cbd5e1';
+          // Steel / Alloy Off-Road Rim
+          ctx.fillStyle = tireLvl >= 3 ? '#fde68a' : '#cbd5e1';
           ctx.beginPath();
           ctx.arc(0, 0, 10, 0, Math.PI * 2);
           ctx.fill();
 
           // 5-bolt hub pattern so wheel spin is unmistakably crisp
-          ctx.fillStyle = '#334155';
+          ctx.fillStyle = tireLvl >= 3 ? '#92400e' : '#334155';
           for (let i = 0; i < 5; i++) {
             const a = (i / 5) * Math.PI * 2;
             ctx.beginPath();
@@ -2684,6 +3783,9 @@
           const totalAngle = jeep.terrainAngle + jeep.chassisRelAngle;
           const cosA = Math.cos(totalAngle);
           const sinA = Math.sin(totalAngle);
+          const engineLvl = garage.upgrades.engine;
+          const suspLvl = garage.upgrades.suspension;
+          const tankLvl = garage.upgrades.tank;
 
           // Helper to convert chassis-local mount point to world coords
           const toWorld = (lx, ly) => ({
@@ -2707,26 +3809,94 @@
           ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
           ctx.fillRect(-52, -10, 104, 6);
 
-          // Tailpipe
+          // Tailpipe & River Boost Jet
           ctx.fillStyle = '#64748b';
           ctx.fillRect(-64, -10, 14, 5);
+          if (jeep.riverBoostActive) {
+            const jetLen = 18 + Math.sin(globalTime * 42) * 6;
+            const jetGrad = ctx.createLinearGradient(-64, -7.5, -64 - jetLen, -7.5);
+            jetGrad.addColorStop(0, 'rgba(56, 189, 248, 0.95)');
+            jetGrad.addColorStop(0.5, 'rgba(14, 165, 233, 0.72)');
+            jetGrad.addColorStop(1, 'rgba(224, 242, 254, 0)');
+            ctx.fillStyle = jetGrad;
+            ctx.beginPath();
+            ctx.moveTo(-64, -11);
+            ctx.lineTo(-64 - jetLen, -7.5);
+            ctx.lineTo(-64, -4);
+            ctx.closePath();
+            ctx.fill();
+          }
 
           // Rear Spare Tire mounted on tailgate
           ctx.fillStyle = '#1e293b';
-          ctx.beginPath();
-          ctx.roundRect(-64, -42, 12, 26, 3);
+          drawRoundedRect(ctx, -64, -42, 12, 26, 3);
           ctx.fill();
+
+          // Tank Upgrade Lv.2+: Auxiliary Fuel Jerrycan mounted beside spare tire
+          if (tankLvl >= 2) {
+            ctx.fillStyle = tankLvl >= 3 ? '#15803d' : '#b91c1c';
+            drawRoundedRect(ctx, -63, -53, 10, 11, 2);
+            ctx.fill();
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(-61, -55, 4, 2);
+          }
+
+          // Suspension Upgrade Lv.3+: Plush Leather Headrests for Tourist Comfort
+          if (suspLvl >= 3) {
+            ctx.fillStyle = '#b45309';
+            drawRoundedRect(ctx, -40, -45, 7, 13, 2);
+            ctx.fill();
+            drawRoundedRect(ctx, -23, -45, 7, 13, 2);
+            ctx.fill();
+          }
 
           // Open-Top Passengers (2 tourists in rear) & Driver in front
           const bounce = jeep.suspVel * 0.015;
           const leanHead = jeep.chassisRelAngle * 6;
+          const isHysterical =
+            jeep.inFinaleRiver || (jeep.passengersWet && gameState === 'VICTORY');
+          const isHoldingTight = !isHysterical && jeep.comfort < 45;
+          const isHappyTour = !isHysterical && jeep.comfort >= 78 && Math.abs(jeep.vx) > 35;
 
           // Passenger 1 (rear-left)
-          drawPerson(-34, -36 + bounce * 0.8, '#0ea5e9', '#fde68a', leanHead, jeep.comfort < 45);
+          drawPerson(
+            -34,
+            -36 + bounce * 0.8,
+            '#0ea5e9',
+            '#fde68a',
+            leanHead,
+            isHoldingTight,
+            false,
+            isHappyTour,
+            isHysterical,
+            jeep.passengersWet
+          );
           // Passenger 2 (rear-mid)
-          drawPerson(-17, -36 + bounce * 1.1, '#10b981', '#fed7aa', leanHead, jeep.comfort < 45);
+          drawPerson(
+            -17,
+            -36 + bounce * 1.1,
+            '#10b981',
+            '#fed7aa',
+            leanHead,
+            isHoldingTight,
+            false,
+            isHappyTour,
+            isHysterical,
+            jeep.passengersWet
+          );
           // Driver (front seat with cap)
-          drawPerson(7, -37 + bounce * 0.6, '#1e293b', '#f59e0b', leanHead, false, true);
+          drawPerson(
+            7,
+            -37 + bounce * 0.6,
+            '#1e293b',
+            '#f59e0b',
+            leanHead,
+            false,
+            true,
+            false,
+            false,
+            jeep.passengersWet
+          );
 
           // Roll-bar Cage (classic Merapi Tour open jeep steel tubing)
           ctx.strokeStyle = '#1e293b';
@@ -2742,6 +3912,17 @@
           ctx.lineTo(-12, -32);
           ctx.stroke();
 
+          // Engine Upgrade Lv.2+: Twin Roof Rally Lights on Roll-bar
+          if (engineLvl >= 2) {
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(0, -68, 12, 5);
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(3, -67, 3, 0, Math.PI * 2);
+            ctx.arc(10, -67, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
           // Folded / Angled Windshield Frame
           ctx.strokeStyle = '#334155';
           ctx.lineWidth = 3.5;
@@ -2755,6 +3936,17 @@
           ctx.moveTo(23, -34);
           ctx.lineTo(19, -54);
           ctx.stroke();
+
+          // Engine Upgrade Lv.3+: Raised Off-Road Snorkel Intake
+          if (engineLvl >= 3) {
+            ctx.strokeStyle = '#18181b';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(27, -32);
+            ctx.lineTo(24, -57);
+            ctx.lineTo(20, -58);
+            ctx.stroke();
+          }
 
           // Main Jeep Body (Willys / FJ40 Classic Side Profile)
           ctx.fillStyle = palette.body;
@@ -2823,23 +4015,109 @@
           // Knobby Off-Road Wheels (drawn on ground contact points)
           drawWheel(jeep.rearWheel.x, jeep.rearWheel.y, jeep.wheelAngle);
           drawWheel(jeep.frontWheel.x, jeep.frontWheel.y, jeep.wheelAngle);
+
+          // Boost speed streaks & splash veil around cab
+          if (jeep.riverBoostActive) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            for (let s = 0; s < 3; s++) {
+              const offset = ((globalTime * 180 + s * 28) % 64);
+              const sy = jeep.y - 16 - s * 17 + jeep.suspOffset;
+              const sx = jeep.x - 62 - offset * 0.45;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(sx - 24, sy + 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Floating Passenger Comfort / Boost Mood Reaction Bubble (Apple-clean)
+          if (gameState === 'PLAYING' && jeep.comfortAlertTimer > 0 && jeep.comfortAlert) {
+            ctx.save();
+            const fade = Math.min(1, jeep.comfortAlertTimer * 2.5);
+            ctx.globalAlpha = fade;
+            const bx = jeep.x - 22;
+            const by = jeep.y - 88 + jeep.suspOffset;
+            ctx.font = '600 11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+            const tw = ctx.measureText(jeep.comfortAlert).width;
+            const bw = tw + 16;
+            const bh = 22;
+
+            ctx.fillStyle =
+              jeep.comfortAlertType === 'boost'
+                ? 'rgba(224, 242, 254, 0.96)'
+                : jeep.comfortAlertType === 'warn'
+                  ? 'rgba(255, 255, 255, 0.92)'
+                  : 'rgba(240, 253, 244, 0.94)';
+            drawRoundedRect(ctx, bx - bw * 0.5, by - bh * 0.5, bw, bh, 11);
+            ctx.fill();
+
+            ctx.strokeStyle =
+              jeep.comfortAlertType === 'boost'
+                ? 'rgba(2, 132, 199, 0.55)'
+                : jeep.comfortAlertType === 'warn'
+                  ? 'rgba(255, 59, 48, 0.35)'
+                  : 'rgba(52, 199, 89, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.fillStyle =
+              jeep.comfortAlertType === 'boost'
+                ? '#0369a1'
+                : jeep.comfortAlertType === 'warn'
+                  ? '#dc2626'
+                  : '#15803d';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(jeep.comfortAlert, bx, by + 0.5);
+            ctx.restore();
+          }
         }
 
-        function drawPerson(x, y, shirtColor, hatColor, leanX, holdingTight, isDriver = false) {
+        function drawPerson(
+          x,
+          y,
+          shirtColor,
+          hatColor,
+          leanX,
+          holdingTight,
+          isDriver = false,
+          isHappy = false,
+          isHysterical = false,
+          isWet = false
+        ) {
           ctx.save();
-          ctx.translate(x + leanX * 0.25, y);
+          const hypeJump = isHysterical ? Math.abs(Math.sin(globalTime * 15 + x)) * -2.6 : 0;
+          ctx.translate(x + leanX * 0.25, y + hypeJump);
 
           // Torso
           ctx.fillStyle = shirtColor;
-          ctx.beginPath();
-          ctx.roundRect(-6, -2, 12, 14, 3);
+          drawRoundedRect(ctx, -6, -2, 12, 14, 3);
           ctx.fill();
+
+          // Soaked wet clothing tint & sheen droplets when wet
+          if (isWet) {
+            ctx.fillStyle = 'rgba(12, 74, 110, 0.34)';
+            drawRoundedRect(ctx, -6, -2, 12, 14, 3);
+            ctx.fill();
+          }
 
           // Head
           ctx.fillStyle = '#f1c27d';
           ctx.beginPath();
           ctx.arc(0, -8, 5.5, 0, Math.PI * 2);
           ctx.fill();
+
+          // Hysterical excited mouth & eyes
+          if (isHysterical && !isDriver) {
+            ctx.fillStyle = '#7f1d1d';
+            ctx.beginPath();
+            ctx.arc(1.6, -5.8, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
 
           // Hat / Cap
           ctx.fillStyle = hatColor;
@@ -2850,16 +4128,38 @@
             ctx.fillRect(0, -11, 8, 2); // cap visor facing right
           }
 
-          // Hands gripping steering wheel or roll-bar
+          // Dripping water droplets on soaked characters
+          if (isWet) {
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.95)';
+            const dripY = (globalTime * 22 + Math.abs(x)) % 10;
+            ctx.beginPath();
+            ctx.arc(-4.5, -9 + dripY * 0.8, 1.3, 0, Math.PI * 2);
+            ctx.arc(4.2, -7 + ((dripY + 5) % 10) * 0.8, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Hands: driver steering, holding tight, happy wave, or hysterical BOTH HANDS UP!
           ctx.strokeStyle = '#f1c27d';
           ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
           ctx.beginPath();
           if (isDriver) {
             ctx.moveTo(3, 2);
             ctx.lineTo(11, -1);
+          } else if (isHysterical) {
+            const w1 = Math.sin(globalTime * 20 + x) * 3.5;
+            const w2 = Math.cos(globalTime * 20 + x) * 3.5;
+            ctx.moveTo(-4, 0);
+            ctx.lineTo(-9, -18 + w1);
+            ctx.moveTo(4, 0);
+            ctx.lineTo(9, -18 + w2);
           } else if (holdingTight) {
             ctx.moveTo(-3, 1);
             ctx.lineTo(-7, -14);
+          } else if (isHappy) {
+            const wave = Math.sin(globalTime * 7 + x) * 2.5;
+            ctx.moveTo(3, 1);
+            ctx.lineTo(8, -11 + wave);
           } else {
             ctx.moveTo(2, 2);
             ctx.lineTo(7, 4);
@@ -2961,10 +4261,12 @@
           if (!audio.initialized) audio.init();
           const nextMute = !audio.muted;
           audio.setMuted(nextMute);
-          muteLabel.textContent = nextMute ? 'Suara: Bisu' : 'Suara: Hidup';
+          iconSoundOn.style.display = nextMute ? 'none' : 'block';
+          iconSoundOff.style.display = nextMute ? 'block' : 'none';
+          muteBtn.setAttribute('aria-label', nextMute ? 'Nyalakan suara' : 'Bisukan suara');
         });
 
-        // Start & Restart Buttons
+        // Start, Restart & Upgrade Garage Navigation
         startBtn.addEventListener('click', () => {
           audio.init();
           resetGame(true);
@@ -2972,11 +4274,111 @@
 
         restartBtn.addEventListener('click', () => {
           audio.init();
-          input.gas = false;
-          input.brake = false;
-          input.leanFwd = false;
-          input.leanBack = false;
           resetGame(true);
+        });
+
+        openUpgradeFromStart.addEventListener('click', () => {
+          upgradeReturnState = 'TITLE_MENU';
+          gameState = 'UPGRADE_MENU';
+          renderGarageUI();
+          updateOverlayVisibility();
+        });
+
+        openUpgradeFromEnd.addEventListener('click', () => {
+          upgradeReturnState = gameState;
+          gameState = 'UPGRADE_MENU';
+          renderGarageUI();
+          updateOverlayVisibility();
+        });
+
+        upgradeBackBtn.addEventListener('click', () => {
+          gameState = upgradeReturnState;
+          updateOverlayVisibility();
+        });
+
+        upgradeStartBtn.addEventListener('click', () => {
+          audio.init();
+          resetGame(true);
+        });
+
+        upgradeList.addEventListener('click', (e) => {
+          const btn = e.target.closest('.upgrade-buy-btn');
+          if (!btn || btn.disabled) return;
+          const key = btn.dataset.upgrade;
+          if (!key || !Object.prototype.hasOwnProperty.call(garage.upgrades, key)) return;
+          const curLvl = garage.upgrades[key];
+          if (curLvl >= MAX_UPGRADE_LEVEL) return;
+          const cost = UPGRADE_COSTS[curLvl - 1];
+          if (garage.bankCoins < cost) return;
+
+          garage.bankCoins -= cost;
+          garage.upgrades[key] = curLvl + 1;
+          saveGarage();
+          if (!audio.initialized) audio.init();
+          audio.playUpgrade();
+          renderGarageUI();
+        });
+
+        // Interactive Landmark Building Tap / Hover Detection
+        function findLandmarkAtScreenPos(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const sx = clientX - rect.left;
+          const sy = clientY - rect.top;
+          const camOffsetX = window.innerWidth * 0.34 - camera.x;
+          const camOffsetY = window.innerHeight * 0.63 - camera.y;
+          const wx = sx - camOffsetX;
+          const wy = sy - camOffsetY;
+
+          for (let i = 0; i < LANDMARKS.length; i++) {
+            const lm = LANDMARKS[i];
+            const dx = wx - lm.x;
+            const dy = wy - lm.y;
+            if (
+              dx >= lm.hit.minX &&
+              dx <= lm.hit.maxX &&
+              dy >= lm.hit.minY &&
+              dy <= lm.hit.maxY
+            ) {
+              return lm;
+            }
+          }
+          return null;
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          if (gameState !== 'PLAYING') return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          const hit = findLandmarkAtScreenPos(e.clientX, e.clientY);
+          if (hit) {
+            e.preventDefault();
+            openLandmarkInfo(hit);
+          }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (gameState !== 'PLAYING') {
+            if (hoveredLandmark) {
+              hoveredLandmark = null;
+              canvas.style.cursor = 'default';
+            }
+            return;
+          }
+          const hit = findLandmarkAtScreenPos(e.clientX, e.clientY);
+          if (hit !== hoveredLandmark) {
+            hoveredLandmark = hit;
+            canvas.style.cursor = hit ? 'pointer' : 'default';
+          }
+        });
+
+        closeLandmarkBtn.addEventListener('click', closeLandmarkInfo);
+        landmarkOverlay.addEventListener('click', (e) => {
+          if (e.target === landmarkOverlay) closeLandmarkInfo();
+        });
+        window.addEventListener('keydown', (e) => {
+          if (gameState === 'LANDMARK_INFO' && (e.code === 'Escape' || e.code === 'Enter')) {
+            e.preventDefault();
+            closeLandmarkInfo();
+          }
         });
 
         // =====================================================================
@@ -2990,6 +4392,13 @@
           lastTime = now;
           const dt = Math.min(0.033, Math.max(0.001, rawDt));
           globalTime += dt;
+
+          if (gameState === 'PLAYING') {
+            playTime += dt;
+            if (playTime > 5.5 && !desktopHint.classList.contains('hidden')) {
+              desktopHint.classList.add('hidden');
+            }
+          }
 
           // Sub-step physics for rock-solid suspension stability
           const steps = 2;
